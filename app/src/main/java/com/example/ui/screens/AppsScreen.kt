@@ -87,7 +87,6 @@ import com.example.data.SpoofProfile
 import com.example.ui.AppFilter
 import com.example.ui.SpoofUiState
 import com.example.ui.components.GlassCard
-import com.example.ui.theme.JetBrainsMonoFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -586,7 +585,6 @@ private fun AppMappingGlassCard(
         Text(
           text = app.packageName,
           style = MaterialTheme.typography.bodySmall,
-          fontFamily = JetBrainsMonoFamily,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

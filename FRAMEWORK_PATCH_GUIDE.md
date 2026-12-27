@@ -10,7 +10,7 @@
    - Permite que o usuário altere o perfil de qualquer app da lista, remova o spoof de apps pré-mapeados ou crie perfis temporários.
    - Salva as alterações em:
      1. **`Settings.Global` (`stomo_games_spoof_live_prop` e `stomo_games_spoof_user_state`)** — sobrevive à limpeza de dados do app quando instalado em `/product/priv-app` com `WRITE_SECURE_SETTINGS`.
-     2. **`ContentProvider` (`content://com.stomo.spoof.provider`)** — entrega ao vivo via `call("getPropsForPackage")` ou stream completo em `/raw`.
+     2. **`ContentProvider` (`content://com.android.stomo.spoofer.provider`)** — entrega ao vivo via `call("getPropsForPackage")` ou stream completo em `/raw`.
 
 ## Integração no `stomo-builder` (`framework.jar`)
 
@@ -30,7 +30,7 @@ if (liveProp != null && !liveProp.isEmpty()) {
 // 2) Consulta IPC ao vivo direto do provedor do app
 try {
     Bundle props = context.getContentResolver().call(
-        Uri.parse("content://com.stomo.spoof.provider"),
+        Uri.parse("content://com.android.stomo.spoofer.provider"),
         "getPropsForPackage",
         packageName,
         null

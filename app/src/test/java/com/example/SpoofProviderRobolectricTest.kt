@@ -23,7 +23,7 @@ class SpoofProviderRobolectricTest {
   fun providerServesBaseMappingsUserOverridesAndProtectsFixedProfiles() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val controller = Robolectric.buildContentProvider(SpoofPropProvider::class.java)
-      .create("com.stomo.spoof.provider")
+      .create(SpoofPropContract.AUTHORITY)
     val provider = controller.get()
     val repo = SpoofRepository.getInstance(context)
 

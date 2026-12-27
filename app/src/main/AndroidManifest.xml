@@ -38,7 +38,7 @@
 
         <provider
             android:name=".provider.SpoofPropProvider"
-            android:authorities="com.stomo.spoof.provider"
+            android:authorities="${applicationId}.provider"
             android:exported="true"
             android:grantUriPermissions="true" />
     </application>

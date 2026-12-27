@@ -59,7 +59,6 @@ import com.example.provider.SpoofPropContract
 import com.example.ui.ProviderTestResult
 import com.example.ui.SpoofUiState
 import com.example.ui.components.GlassCard
-import com.example.ui.theme.JetBrainsMonoFamily
 import kotlinx.coroutines.launch
 
 @Composable
@@ -188,7 +187,6 @@ private fun LiveProviderTesterCard(
       Text(
         text = stringResource(R.string.authority_label, SpoofPropContract.AUTHORITY),
         style = MaterialTheme.typography.bodySmall,
-        fontFamily = JetBrainsMonoFamily,
         color = MaterialTheme.colorScheme.secondary,
       )
 
@@ -251,7 +249,6 @@ private fun LiveProviderTesterCard(
               Text(
                 text = "$k = $v",
                 style = MaterialTheme.typography.bodySmall,
-                fontFamily = JetBrainsMonoFamily,
                 color = MaterialTheme.colorScheme.onSurface,
               )
             }
@@ -336,7 +333,6 @@ private fun RawPropManagerCard(
         Text(
           text = preview,
           style = MaterialTheme.typography.bodySmall,
-          fontFamily = JetBrainsMonoFamily,
           color = MaterialTheme.colorScheme.onSurface,
           modifier = Modifier
             .padding(12.dp)
@@ -363,7 +359,7 @@ private fun FrameworkCoherenceCard(
     }
     // 2) Live ContentProvider IPC (fast Bundle or /raw stream)
     Bundle b = context.getContentResolver().call(
-        Uri.parse("content://com.stomo.spoof.provider"),
+        Uri.parse("content://${SpoofPropContract.AUTHORITY}"),
         "getPropsForPackage", context.getPackageName(), null);
     """.trimIndent()
   }
@@ -396,7 +392,6 @@ private fun FrameworkCoherenceCard(
         Text(
           text = frameworkSnippet,
           style = MaterialTheme.typography.bodySmall,
-          fontFamily = JetBrainsMonoFamily,
           color = MaterialTheme.colorScheme.onSurface,
           modifier = Modifier
             .padding(12.dp)

@@ -57,7 +57,6 @@ import com.example.R
 import com.example.data.SpoofProfile
 import com.example.ui.SpoofUiState
 import com.example.ui.components.GlassCard
-import com.example.ui.theme.JetBrainsMonoFamily
 
 @Composable
 fun ProfilesScreen(
@@ -318,7 +317,6 @@ private fun ProfileGlassCard(
           Text(
             text = "[profile.${profile.id}]",
             style = MaterialTheme.typography.bodySmall,
-            fontFamily = JetBrainsMonoFamily,
             color = MaterialTheme.colorScheme.primary,
           )
           Text(

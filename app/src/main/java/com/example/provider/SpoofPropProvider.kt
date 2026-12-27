@@ -12,7 +12,7 @@ import com.example.data.SpoofRepository
 import java.io.FileNotFoundException
 
 object SpoofPropContract {
-  const val AUTHORITY = "com.stomo.spoof.provider"
+  const val AUTHORITY = "com.android.stomo.spoofer.provider"
   val CONTENT_URI: Uri = Uri.parse("content://$AUTHORITY")
   val RAW_URI: Uri = Uri.parse("content://$AUTHORITY/raw")
   val PROFILES_URI: Uri = Uri.parse("content://$AUTHORITY/profiles")
