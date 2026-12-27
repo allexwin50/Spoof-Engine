@@ -1,9 +1,5 @@
 package com.example.ui.screens
 
-import android.content.ClipData
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,217 +7,194 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.SettingsGlobalBridge
+import com.example.data.SystemPropReader
 import com.example.provider.SpoofPropContract
-import com.example.ui.ProviderTestResult
+import com.example.ui.DataSourceOrigin
+import com.example.ui.FrameworkExecutionState
+import com.example.ui.FrameworkStatusReport
 import com.example.ui.SpoofUiState
 import com.example.ui.components.GlassCard
-import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun ProviderCoherenceScreen(
   uiState: SpoofUiState,
-  onTestProvider: (String) -> Unit,
-  onImportRawProp: (String) -> Unit,
-  onClearDynamicState: () -> Unit,
+  onRefreshStatus: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val context = LocalContext.current
-  val clipboard = LocalClipboard.current
-  val coroutineScope = rememberCoroutineScope()
-
-  var testPackage by remember {
-    mutableStateOf(uiState.config.mappings.keys.firstOrNull() ?: "com.tencent.ig")
-  }
-  var showRawEditorDialog by remember { mutableStateOf(false) }
-
-  val importLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.OpenDocument(),
-  ) { uri ->
-    if (uri != null) {
-      val content = runCatching {
-        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-      }.getOrNull()
-      if (content != null) {
-        onImportRawProp(content)
-      }
-    }
-  }
-
-  val exportLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.CreateDocument("text/plain"),
-  ) { uri ->
-    if (uri != null) {
-      runCatching {
-        context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
-          it.write(uiState.rawPropText)
-        }
-      }
-    }
-  }
-
-  val copyText: (String) -> Unit = { textToCopy ->
-    coroutineScope.launch {
-      clipboard.setClipEntry(
-        ClipEntry(ClipData.newPlainText("stomo_spoof", textToCopy))
-      )
-    }
-  }
+  val report = uiState.frameworkStatus
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
-    item(key = "live_provider_tester") {
-      LiveProviderTesterCard(
-        testPackage = testPackage,
-        onTestPackageChange = { testPackage = it },
-        quickPackages = uiState.config.mappings.keys.take(5).toList(),
-        testResult = uiState.providerTestResult,
-        onRunTest = { onTestProvider(testPackage) },
-      )
+    item(key = "framework_execution_card") {
+      FrameworkExecutionStatusCard(report = report)
     }
 
-    item(key = "raw_prop_card") {
-      RawPropManagerCard(
-        rawPropText = uiState.rawPropText,
-        onImportClick = { importLauncher.launch(arrayOf("text/*", "*/*")) },
-        onExportClick = { exportLauncher.launch("games_spoof.prop") },
-        onCopyClick = { copyText(uiState.rawPropText) },
-        onEditRawClick = { showRawEditorDialog = true },
-        onClearClick = onClearDynamicState,
-      )
+    item(key = "active_source_card") {
+      ActiveDataSourceCard(report = report)
     }
 
-    item(key = "framework_coherence_card") {
-      FrameworkCoherenceCard(
-        onCopySnippet = copyText,
-      )
+    item(key = "refresh_status_button") {
+      Button(
+        onClick = onRefreshStatus,
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag("refresh_framework_status_button"),
+        contentPadding = PaddingValues(vertical = 14.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Default.Refresh,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.btn_refresh_status))
+      }
     }
-  }
-
-  if (showRawEditorDialog) {
-    RawPropEditorDialog(
-      initialText = uiState.rawPropText,
-      onDismiss = { showRawEditorDialog = false },
-      onApply = { updated ->
-        onImportRawProp(updated)
-        showRawEditorDialog = false
-      },
-    )
   }
 }
 
 @Composable
-private fun LiveProviderTesterCard(
-  testPackage: String,
-  onTestPackageChange: (String) -> Unit,
-  quickPackages: List<String>,
-  testResult: ProviderTestResult?,
-  onRunTest: () -> Unit,
-) {
-  GlassCard(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+private fun FrameworkExecutionStatusCard(report: FrameworkStatusReport) {
+  val confirmed = report.executionState != FrameworkExecutionState.WAITING_HEARTBEAT
+
+  val statusIcon = if (confirmed) Icons.Default.CheckCircle else Icons.Default.Schedule
+  val statusTint = if (confirmed) {
+    MaterialTheme.colorScheme.secondary
+  } else {
+    MaterialTheme.colorScheme.tertiary
+  }
+  val badgeContainer = if (confirmed) {
+    MaterialTheme.colorScheme.secondaryContainer
+  } else {
+    MaterialTheme.colorScheme.tertiaryContainer
+  }
+  val badgeContent = if (confirmed) {
+    MaterialTheme.colorScheme.onSecondaryContainer
+  } else {
+    MaterialTheme.colorScheme.onTertiaryContainer
+  }
+
+  val headlineRes = when (report.executionState) {
+    FrameworkExecutionState.CONFIRMED_BY_FRAMEWORK -> R.string.fw_status_active_title
+    FrameworkExecutionState.CONFIRMED_SELF_CHECK -> R.string.fw_status_self_title
+    FrameworkExecutionState.WAITING_HEARTBEAT -> R.string.fw_status_waiting_title
+  }
+  val descRes = when (report.executionState) {
+    FrameworkExecutionState.CONFIRMED_BY_FRAMEWORK -> R.string.fw_status_active_desc
+    FrameworkExecutionState.CONFIRMED_SELF_CHECK -> R.string.fw_status_self_desc
+    FrameworkExecutionState.WAITING_HEARTBEAT -> R.string.fw_status_waiting_desc
+  }
+  val badgeTextRes = when (report.executionState) {
+    FrameworkExecutionState.CONFIRMED_BY_FRAMEWORK -> R.string.fw_badge_active
+    FrameworkExecutionState.CONFIRMED_SELF_CHECK -> R.string.fw_badge_verified
+    FrameworkExecutionState.WAITING_HEARTBEAT -> R.string.fw_badge_waiting
+  }
+
+  val formattedTime = remember(report.lastTimestampMs) {
+    report.lastTimestampMs?.takeIf { it > 0L }?.let { ts ->
+      DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(ts))
+    }
+  }
+
+  GlassCard(
+    shape = RoundedCornerShape(24.dp),
+    highlighted = confirmed,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
     Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(18.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        Icon(
-          Icons.Default.Terminal,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-          stringResource(R.string.ipc_test_title),
-          style = MaterialTheme.typography.titleLarge,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-      }
-      Text(
-        text = stringResource(R.string.authority_label, SpoofPropContract.AUTHORITY),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.secondary,
-      )
-
-      OutlinedTextField(
-        value = testPackage,
-        onValueChange = onTestPackageChange,
-        label = { Text(stringResource(R.string.label_package_to_query)) },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodySmall,
         modifier = Modifier.fillMaxWidth(),
-      )
-
-      if (quickPackages.isNotEmpty()) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          items(quickPackages) { pkg ->
-            SuggestionChip(
-              onClick = { onTestPackageChange(pkg) },
-              label = { Text(pkg, style = MaterialTheme.typography.labelSmall) },
-            )
-          }
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(R.string.fw_section_execution),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.primary,
+        )
+        Surface(
+          shape = RoundedCornerShape(999.dp),
+          color = badgeContainer,
+          contentColor = badgeContent,
+        ) {
+          Text(
+            text = stringResource(badgeTextRes),
+            style = MaterialTheme.typography.labelSmall,
+            color = badgeContent,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+          )
         }
       }
 
-      Button(
-        onClick = onRunTest,
-        modifier = Modifier
-          .fillMaxWidth()
-          .testTag("test_provider_button"),
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.btn_query_provider_now))
+        Icon(
+          imageVector = statusIcon,
+          contentDescription = null,
+          tint = statusTint,
+          modifier = Modifier.size(34.dp),
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(headlineRes),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (confirmed) {
+              MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+              MaterialTheme.colorScheme.onSurface
+            },
+          )
+          Text(
+            text = stringResource(descRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
 
-      if (testResult != null) {
+      if (report.lastPackage != null || report.lastProfile != null || formattedTime != null) {
         Surface(
           shape = RoundedCornerShape(14.dp),
           color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
@@ -232,24 +205,22 @@ private fun LiveProviderTesterCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
           ) {
-            Text(
-              text = if (testResult.matched) {
-                stringResource(R.string.test_match_title, testResult.profileId.orEmpty())
-              } else {
-                stringResource(R.string.test_no_link_title, testResult.packageName)
-              },
-              style = MaterialTheme.typography.labelLarge,
-              color = if (testResult.matched) {
-                MaterialTheme.colorScheme.secondary
-              } else {
-                MaterialTheme.colorScheme.tertiary
-              },
-            )
-            testResult.props.forEach { (k, v) ->
-              Text(
-                text = "$k = $v",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
+            if (report.lastPackage != null) {
+              DetailRow(
+                label = stringResource(R.string.fw_label_last_app),
+                value = report.lastPackage,
+              )
+            }
+            if (report.lastProfile != null) {
+              DetailRow(
+                label = stringResource(R.string.fw_label_last_profile),
+                value = report.lastProfile,
+              )
+            }
+            if (formattedTime != null) {
+              DetailRow(
+                label = stringResource(R.string.fw_label_last_time),
+                value = formattedTime,
               )
             }
           }
@@ -260,187 +231,209 @@ private fun LiveProviderTesterCard(
 }
 
 @Composable
-private fun RawPropManagerCard(
-  rawPropText: String,
-  onImportClick: () -> Unit,
-  onExportClick: () -> Unit,
-  onCopyClick: () -> Unit,
-  onEditRawClick: () -> Unit,
-  onClearClick: () -> Unit,
-) {
-  GlassCard(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
-    Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Text(
-        stringResource(R.string.dynamic_payload_title),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        FilledTonalButton(onClick = onImportClick, modifier = Modifier.weight(1f)) {
-          Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(R.string.btn_import))
-        }
-        FilledTonalButton(onClick = onExportClick, modifier = Modifier.weight(1f)) {
-          Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(R.string.btn_export))
-        }
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        OutlinedButton(onClick = onEditRawClick, modifier = Modifier.weight(1f)) {
-          Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(R.string.btn_edit))
-        }
-        OutlinedButton(onClick = onCopyClick, modifier = Modifier.weight(1f)) {
-          Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(R.string.btn_copy))
-        }
-        OutlinedButton(onClick = onClearClick) {
-          Icon(
-            Icons.Default.DeleteSweep,
-            contentDescription = stringResource(R.string.cd_clear_dynamic),
-            modifier = Modifier.size(16.dp),
-          )
-        }
-      }
-
-      Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        val lines = rawPropText.lines()
-        val preview = if (lines.size > 24) {
-          lines.take(24).joinToString("\n") + stringResource(R.string.more_lines_suffix, lines.size)
-        } else {
-          rawPropText
-        }
-        Text(
-          text = preview,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier
-            .padding(12.dp)
-            .horizontalScroll(rememberScrollState()),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun FrameworkCoherenceCard(
-  onCopySnippet: (String) -> Unit,
-) {
-  val frameworkSnippet = remember {
-    """
-    // Stomo Engine (framework.jar)
-    // 1) Settings.Global (survives Clear App Data, direct lookup)
-    String live = Settings.Global.getString(
-        context.getContentResolver(), "stomo_games_spoof_live_prop");
-    if (live != null && !live.isEmpty()) {
-        parseGamesSpoofProp(live);
-        return;
-    }
-    // 2) Live ContentProvider IPC (fast Bundle or /raw stream)
-    Bundle b = context.getContentResolver().call(
-        Uri.parse("content://${SpoofPropContract.AUTHORITY}"),
-        "getPropsForPackage", context.getPackageName(), null);
-    """.trimIndent()
+private fun ActiveDataSourceCard(report: FrameworkStatusReport) {
+  val originIcon = when (report.activeSource) {
+    DataSourceOrigin.SETTINGS_GLOBAL -> Icons.Default.Settings
+    DataSourceOrigin.CONTENT_PROVIDER -> Icons.Default.Hub
+    DataSourceOrigin.PRODUCT_PROP -> Icons.Default.Folder
+    DataSourceOrigin.BUNDLED_DEFAULT -> Icons.Default.ErrorOutline
   }
 
   GlassCard(
-    shape = RoundedCornerShape(22.dp),
-    highlighted = true,
+    shape = RoundedCornerShape(24.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(18.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(
-        stringResource(R.string.coherence_title),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
+        text = stringResource(R.string.fw_section_source),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
       )
-      Text(
-        text = stringResource(R.string.coherence_desc),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+
       Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Text(
-          text = frameworkSnippet,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier
-            .padding(12.dp)
-            .horizontalScroll(rememberScrollState()),
-        )
+        Row(
+          modifier = Modifier.padding(14.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Icon(
+            imageVector = originIcon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(28.dp),
+          )
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = stringResource(report.activeSource.labelRes),
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+              text = stringResource(
+                if (report.reportedByFramework) {
+                  R.string.fw_source_reported_by_fw
+                } else {
+                  R.string.fw_source_detected_channel
+                }
+              ),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+            )
+          }
+        }
       }
-      OutlinedButton(
-        onClick = { onCopySnippet(frameworkSnippet) },
-        modifier = Modifier.align(Alignment.End),
-      ) {
-        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.btn_copy_java_snippet))
+
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SourceChannelRow(
+          icon = Icons.Default.Settings,
+          title = stringResource(R.string.origin_settings_global),
+          subtitle = SettingsGlobalBridge.KEY_LIVE_PROP,
+          isActive = report.activeSource == DataSourceOrigin.SETTINGS_GLOBAL,
+          statusText = stringResource(
+            when {
+              report.settingsGlobalInSync -> R.string.channel_state_synced
+              report.settingsGlobalHasPayload -> R.string.channel_state_present
+              else -> R.string.channel_state_unavailable
+            }
+          ),
+          isOk = report.settingsGlobalHasPayload,
+        )
+
+        SourceChannelRow(
+          icon = Icons.Default.Hub,
+          title = stringResource(R.string.origin_content_provider),
+          subtitle = SpoofPropContract.AUTHORITY,
+          isActive = report.activeSource == DataSourceOrigin.CONTENT_PROVIDER,
+          statusText = if (report.providerIpcReady) {
+            stringResource(
+              R.string.channel_state_provider_ok,
+              report.providerProfilesCount,
+              report.providerMappingsCount,
+            )
+          } else {
+            stringResource(R.string.channel_state_unavailable)
+          },
+          isOk = report.providerIpcReady,
+        )
+
+        SourceChannelRow(
+          icon = Icons.Default.Folder,
+          title = stringResource(R.string.origin_product_prop),
+          subtitle = SystemPropReader.SYSTEM_PROP_PATH,
+          isActive = report.activeSource == DataSourceOrigin.PRODUCT_PROP,
+          statusText = stringResource(
+            if (report.productFileReadable) {
+              R.string.channel_state_readable
+            } else {
+              R.string.channel_state_not_found
+            }
+          ),
+          isOk = report.productFileReadable,
+        )
       }
     }
   }
 }
 
 @Composable
-private fun RawPropEditorDialog(
-  initialText: String,
-  onDismiss: () -> Unit,
-  onApply: (String) -> Unit,
+private fun SourceChannelRow(
+  icon: ImageVector,
+  title: String,
+  subtitle: String,
+  isActive: Boolean,
+  statusText: String,
+  isOk: Boolean,
 ) {
-  var text by remember { mutableStateOf(initialText) }
-
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.raw_editor_title)) },
-    text = {
-      OutlinedTextField(
-        value = text,
-        onValueChange = { text = it },
-        modifier = Modifier
-          .fillMaxWidth()
-          .height(340.dp)
-          .verticalScroll(rememberScrollState()),
-        textStyle = MaterialTheme.typography.bodySmall,
+  Surface(
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = if (isActive) 0.85f else 0.55f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = if (isActive) {
+          MaterialTheme.colorScheme.primary
+        } else {
+          MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier.size(20.dp),
       )
-    },
-    confirmButton = {
-      Button(onClick = { onApply(text) }) {
-        Text(stringResource(R.string.btn_apply))
+      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+          text = title,
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
-    },
-    dismissButton = {
-      TextButton(onClick = onDismiss) {
-        Text(stringResource(R.string.btn_cancel))
+      Column(horizontalAlignment = Alignment.End) {
+        if (isActive) {
+          Text(
+            text = stringResource(R.string.channel_badge_in_use),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+          )
+        }
+        Text(
+          text = statusText,
+          style = MaterialTheme.typography.labelSmall,
+          color = if (isOk) {
+            MaterialTheme.colorScheme.secondary
+          } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+          },
+        )
       }
-    },
-  )
+    }
+  }
+}
+
+@Composable
+private fun DetailRow(
+  label: String,
+  value: String,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+      text = value,
+      style = MaterialTheme.typography.bodySmall,
+      fontWeight = FontWeight.Medium,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+  }
 }

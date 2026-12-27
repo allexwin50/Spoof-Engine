@@ -52,19 +52,60 @@ jobs:
 
       - name: Configure release signing
         env:
+          PLATFORM_PK8: ${{ secrets.PLATFORM_PK8 }}
+          PLATFORM_X509_PEM: ${{ secrets.PLATFORM_X509_PEM }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+          if [ -n "$PLATFORM_PK8" ] && [ -n "$PLATFORM_X509_PEM" ]; then
+            echo "Usando PLATFORM_PK8 e PLATFORM_X509_PEM dos GitHub Secrets (assinatura de plataforma)."
+
+            if printf '%s' "$PLATFORM_PK8" | grep -q "BEGIN "; then
+              printf '%s' "$PLATFORM_PK8" > "$GITHUB_WORKSPACE/platform.key.pem"
+            else
+              printf '%s' "$PLATFORM_PK8" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/platform.pk8"
+              if grep -q "BEGIN " "$GITHUB_WORKSPACE/platform.pk8" 2>/dev/null; then
+                cp "$GITHUB_WORKSPACE/platform.pk8" "$GITHUB_WORKSPACE/platform.key.pem"
+              else
+                openssl pkcs8 -inform DER -nocrypt \
+                  -in "$GITHUB_WORKSPACE/platform.pk8" \
+                  -out "$GITHUB_WORKSPACE/platform.key.pem"
+              fi
+            fi
+
+            if printf '%s' "$PLATFORM_X509_PEM" | grep -q "BEGIN CERTIFICATE"; then
+              printf '%s' "$PLATFORM_X509_PEM" > "$GITHUB_WORKSPACE/platform.x509.pem"
+            else
+              printf '%s' "$PLATFORM_X509_PEM" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/platform.x509.pem"
+            fi
+
+            TEMP_PASS=$(openssl rand -hex 24)
+            echo "::add-mask::$TEMP_PASS"
+
+            openssl pkcs12 -export \
+              -in "$GITHUB_WORKSPACE/platform.x509.pem" \
+              -inkey "$GITHUB_WORKSPACE/platform.key.pem" \
+              -name upload \
+              -out "$GITHUB_WORKSPACE/my-upload-key.jks" \
+              -passout "pass:$TEMP_PASS"
+
+            CERT_SHA256=$(openssl x509 -noout -fingerprint -sha256 -in "$GITHUB_WORKSPACE/platform.x509.pem" | cut -d'=' -f2)
+
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "SIGN_MODE=platform" >> "$GITHUB_ENV"
+            echo "CERT_SHA256=$CERT_SHA256" >> "$GITHUB_ENV"
+          elif [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "Usando keystore de release configurada nos GitHub Secrets."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
             echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "USING_TEMP_KEYSTORE=false" >> "$GITHUB_ENV"
+            echo "SIGN_MODE=keystore" >> "$GITHUB_ENV"
           else
-            echo "::warning::Secrets KEYSTORE_BASE64, STORE_PASSWORD e KEY_PASSWORD não configurados. Gerando assinatura temporária para esta release."
+            echo "::warning::Secrets de assinatura não configurados. Gerando assinatura temporária para esta release."
             TEMP_PASS=$(openssl rand -hex 24)
             echo "::add-mask::$TEMP_PASS"
             keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \
@@ -75,7 +116,7 @@ jobs:
             echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
             echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
-            echo "USING_TEMP_KEYSTORE=true" >> "$GITHUB_ENV"
+            echo "SIGN_MODE=temp" >> "$GITHUB_ENV"
           fi
 
       - name: Build Release APK
@@ -87,6 +128,15 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk release-assets/StomoSpoof-release.apk
           cp system-config/privapp-permissions-com.android.stomo.spoofer.xml release-assets/privapp-permissions-com.android.stomo.spoofer.xml
           (cd release-assets && sha256sum StomoSpoof-release.apk > StomoSpoof-release.apk.sha256)
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs release-assets/StomoSpoof-release.apk
+          else
+            keytool -printcert -jarfile release-assets/StomoSpoof-release.apk | head -n 20
+          fi
 
       - name: Resolve release tag and notes
         id: meta
@@ -110,10 +160,17 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "make_latest=$MAKE_LATEST" >> "$GITHUB_OUTPUT"
 
-          SIGN_NOTE="Assinado com keystore permanente de release."
-          if [ "$USING_TEMP_KEYSTORE" = "true" ]; then
-            SIGN_NOTE="⚠️ Assinado com keystore temporária (adicione \`KEYSTORE_BASE64\`, \`STORE_PASSWORD\` e \`KEY_PASSWORD\` nos Secrets do repositório para assinatura fixa em atualizações)."
-          fi
+          case "$SIGN_MODE" in
+            platform)
+              SIGN_NOTE="Assinado com **Platform Key** (\`PLATFORM_PK8\` + \`PLATFORM_X509_PEM\`). SHA-256 do certificado: \`${CERT_SHA256}\`"
+              ;;
+            keystore)
+              SIGN_NOTE="Assinado com keystore permanente de release (\`KEYSTORE_BASE64\`)."
+              ;;
+            *)
+              SIGN_NOTE="⚠️ Assinado com keystore temporária (adicione \`PLATFORM_PK8\` + \`PLATFORM_X509_PEM\` ou \`KEYSTORE_BASE64\` nos Secrets do repositório para assinatura fixa)."
+              ;;
+          esac
 
           {
             echo "### 📦 Assets incluídos"
@@ -149,6 +206,11 @@ jobs:
           name: stomo-spoof-release-apk
           path: release-assets/*
 
-      - name: Clean up temporary keystore
+      - name: Clean up temporary keys
         if: always()
-        run: rm -f "$GITHUB_WORKSPACE/my-upload-key.jks" "$GITHUB_WORKSPACE/debug.keystore"
+        run: |
+          rm -f "$GITHUB_WORKSPACE/my-upload-key.jks" \
+            "$GITHUB_WORKSPACE/debug.keystore" \
+            "$GITHUB_WORKSPACE/platform.pk8" \
+            "$GITHUB_WORKSPACE/platform.key.pem" \
+            "$GITHUB_WORKSPACE/platform.x509.pem"

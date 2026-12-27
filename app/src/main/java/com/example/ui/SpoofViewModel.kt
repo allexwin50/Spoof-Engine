@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.app.Application
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -8,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.data.InstalledAppInfo
 import com.example.data.PersistenceChannel
+import com.example.data.SettingsGlobalBridge
 import com.example.data.SpoofConfig
 import com.example.data.SpoofProfile
 import com.example.data.SpoofPropParser
@@ -31,11 +33,33 @@ enum class AppFilter(@StringRes val labelRes: Int) {
   SYSTEM(R.string.filter_system),
 }
 
-data class ProviderTestResult(
-  val packageName: String,
-  val matched: Boolean,
-  val profileId: String?,
-  val props: Map<String, String>,
+enum class FrameworkExecutionState {
+  CONFIRMED_BY_FRAMEWORK,
+  CONFIRMED_SELF_CHECK,
+  WAITING_HEARTBEAT,
+}
+
+enum class DataSourceOrigin(@StringRes val labelRes: Int) {
+  SETTINGS_GLOBAL(R.string.origin_settings_global),
+  CONTENT_PROVIDER(R.string.origin_content_provider),
+  PRODUCT_PROP(R.string.origin_product_prop),
+  BUNDLED_DEFAULT(R.string.origin_bundled_default),
+}
+
+data class FrameworkStatusReport(
+  val executionState: FrameworkExecutionState = FrameworkExecutionState.WAITING_HEARTBEAT,
+  val activeSource: DataSourceOrigin = DataSourceOrigin.BUNDLED_DEFAULT,
+  val reportedByFramework: Boolean = false,
+  val settingsGlobalHasPayload: Boolean = false,
+  val settingsGlobalInSync: Boolean = false,
+  val providerIpcReady: Boolean = false,
+  val providerProfilesCount: Int = 0,
+  val providerMappingsCount: Int = 0,
+  val productFileReadable: Boolean = false,
+  val lastPackage: String? = null,
+  val lastProfile: String? = null,
+  val lastTimestampMs: Long? = null,
+  val checkedAtMs: Long = 0L,
 )
 
 data class SpoofUiState(
@@ -46,8 +70,7 @@ data class SpoofUiState(
   val selectedFilter: AppFilter = AppFilter.ALL,
   val isBusy: Boolean = false,
   val statusMessage: String? = null,
-  val providerTestResult: ProviderTestResult? = null,
-  val rawPropText: String = "",
+  val frameworkStatus: FrameworkStatusReport = FrameworkStatusReport(),
 ) {
   val hasSystemGlobalAccess: Boolean
     get() = PersistenceChannel.SETTINGS_GLOBAL in config.activeChannels
@@ -82,7 +105,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
   private val selectedFilterFlow = MutableStateFlow(AppFilter.ALL)
   private val isBusyFlow = MutableStateFlow(false)
   private val statusMessageFlow = MutableStateFlow<String?>(null)
-  private val providerTestFlow = MutableStateFlow<ProviderTestResult?>(null)
+  private val frameworkStatusFlow = MutableStateFlow(FrameworkStatusReport())
 
   private data class AuxState(
     val apps: List<InstalledAppInfo>,
@@ -91,7 +114,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
     val filter: AppFilter,
     val busy: Boolean,
     val message: String?,
-    val testResult: ProviderTestResult?,
+    val frameworkStatus: FrameworkStatusReport,
   )
 
   private val auxFlow = combine(
@@ -100,13 +123,13 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
     searchQueryFlow,
     selectedFilterFlow,
   ) { apps, loading, query, filter ->
-    AuxState(apps, loading, query, filter, false, null, null)
+    AuxState(apps, loading, query, filter, false, null, FrameworkStatusReport())
   }.combine(
-    combine(isBusyFlow, statusMessageFlow, providerTestFlow) { busy, msg, test ->
-      Triple(busy, msg, test)
+    combine(isBusyFlow, statusMessageFlow, frameworkStatusFlow) { busy, msg, fw ->
+      Triple(busy, msg, fw)
     }
   ) { base, extra ->
-    base.copy(busy = extra.first, message = extra.second, testResult = extra.third)
+    base.copy(busy = extra.first, message = extra.second, frameworkStatus = extra.third)
   }
 
   val uiState: StateFlow<SpoofUiState> = combine(repository.config, auxFlow) { config, aux ->
@@ -118,15 +141,13 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
       selectedFilter = aux.filter,
       isBusy = aux.busy,
       statusMessage = aux.message,
-      providerTestResult = aux.testResult,
-      rawPropText = SpoofPropParser.serialize(config),
+      frameworkStatus = aux.frameworkStatus,
     )
   }.stateIn(
     scope = viewModelScope,
     started = SharingStarted.WhileSubscribed(5000),
     initialValue = SpoofUiState(
       config = repository.getCurrentConfigSnapshot(),
-      rawPropText = repository.getRawPropText(),
     ),
   )
 
@@ -144,6 +165,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
       installedAppsFlow.value = apps
       isLoadingAppsFlow.value = false
       repository.reloadSystemCatalog()
+      refreshFrameworkStatus()
     }
   }
 
@@ -158,11 +180,13 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
   fun linkAppToProfile(packageName: String, appLabel: String?, profileId: String) {
     repository.setAppMapping(packageName, appLabel, profileId)
     statusMessageFlow.value = str(R.string.msg_linked_app, packageName, profileId)
+    refreshFrameworkStatus()
   }
 
   fun unlinkApp(packageName: String) {
     repository.setAppMapping(packageName, null, null)
     statusMessageFlow.value = str(R.string.msg_unlinked_app, packageName)
+    refreshFrameworkStatus()
   }
 
   fun saveTemporaryProfile(profile: SpoofProfile, originalId: String? = null) {
@@ -172,6 +196,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
     } else {
       str(R.string.msg_invalid_profile_id)
     }
+    if (saved) refreshFrameworkStatus()
   }
 
   fun deleteTemporaryProfile(profileId: String) {
@@ -181,6 +206,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
     } else {
       str(R.string.msg_fixed_cannot_delete, SystemPropReader.SYSTEM_PROP_PATH)
     }
+    if (deleted) refreshFrameworkStatus()
   }
 
   fun reloadFromSystemProp() {
@@ -197,6 +223,7 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
           str(R.string.msg_using_default_catalog, it.message.orEmpty())
         },
       )
+      refreshFrameworkStatus()
     }
   }
 
@@ -206,55 +233,82 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
       val message = repository.syncDynamicChannels()
       isBusyFlow.value = false
       statusMessageFlow.value = message
+      refreshFrameworkStatus()
     }
   }
 
-  fun importRawProp(rawContent: String) {
-    if (rawContent.isBlank()) {
-      statusMessageFlow.value = str(R.string.msg_empty_prop)
-      return
-    }
-    val parsed = repository.importDynamicRaw(rawContent)
-    val tempCount = parsed.profiles.count { !it.isFixedSystem }
-    statusMessageFlow.value = str(R.string.msg_imported_summary, tempCount, parsed.mappings.size)
-  }
-
-  fun clearDynamicState() {
-    repository.clearDynamicState()
-    statusMessageFlow.value = str(R.string.msg_dynamic_cleared)
-  }
-
-  fun testProviderLookup(packageName: String) {
+  fun refreshFrameworkStatus() {
     viewModelScope.launch {
-      val result = withContext(Dispatchers.IO) {
-        val resolver = getApplication<Application>().contentResolver
-        val response: Bundle? = runCatching {
-          resolver.call(
+      val report = withContext(Dispatchers.IO) {
+        val app = getApplication<Application>()
+        val config = repository.getCurrentConfigSnapshot()
+        val expectedRaw = SpoofPropParser.serialize(config).trim()
+
+        val liveGlobal = SettingsGlobalBridge.readLiveProp(app)?.trim()
+        val globalHasPayload = !liveGlobal.isNullOrEmpty()
+        val globalInSync = globalHasPayload && liveGlobal == expectedRaw
+
+        val pingBundle: Bundle? = runCatching {
+          app.contentResolver.call(
             SpoofPropContract.CONTENT_URI,
-            SpoofPropContract.METHOD_GET_PROPS_FOR_PACKAGE,
-            packageName,
+            SpoofPropContract.METHOD_PING,
+            null,
             null,
           )
         }.getOrNull()
+        val providerReady = pingBundle?.getBoolean("ready", false) == true
+        val profilesCount = pingBundle?.getInt("profiles_count", config.profiles.size)
+          ?: config.profiles.size
+        val mappingsCount = pingBundle?.getInt("mappings_count", config.mappings.size)
+          ?: config.mappings.size
 
-        if (response == null) {
-          ProviderTestResult(packageName, false, null, emptyMap())
-        } else {
-          val matched = response.getBoolean("matched", false)
-          val profileId = response.getString("profile")
-          val props = linkedMapOf<String, String>()
-          response.keySet().sorted().forEach { key ->
-            if (key != "matched" && key != "package_name" && key != "profile") {
-              val value = response.getString(key)
-              if (!value.isNullOrBlank()) {
-                props[key] = value
-              }
-            }
-          }
-          ProviderTestResult(packageName, matched, profileId, props)
+        val productReadable = SystemPropReader.readSystemPropSync() != null
+
+        val telemetry = SettingsGlobalBridge.readFrameworkTelemetry(app)
+        val selfProfile = config.resolveProfileForPackage(app.packageName)
+        val selfCheckMatched = selfProfile != null && listOfNotNull(
+          selfProfile.model.takeIf { it.isNotBlank() }?.let { Build.MODEL == it },
+          selfProfile.manufacturer.takeIf { it.isNotBlank() }?.let { Build.MANUFACTURER == it },
+          selfProfile.brand.takeIf { it.isNotBlank() }?.let { Build.BRAND == it },
+        ).let { checks -> checks.isNotEmpty() && checks.all { it } }
+
+        val executionState = when {
+          telemetry.hasHeartbeat -> FrameworkExecutionState.CONFIRMED_BY_FRAMEWORK
+          selfCheckMatched -> FrameworkExecutionState.CONFIRMED_SELF_CHECK
+          else -> FrameworkExecutionState.WAITING_HEARTBEAT
         }
+
+        val fwOrigin = when (telemetry.source?.lowercase()) {
+          "settings_global", "global" -> DataSourceOrigin.SETTINGS_GLOBAL
+          "content_provider", "provider", "ipc" -> DataSourceOrigin.CONTENT_PROVIDER
+          "product_prop", "product", "file" -> DataSourceOrigin.PRODUCT_PROP
+          else -> null
+        }
+
+        val activeOrigin = fwOrigin ?: when {
+          globalHasPayload -> DataSourceOrigin.SETTINGS_GLOBAL
+          providerReady -> DataSourceOrigin.CONTENT_PROVIDER
+          productReadable -> DataSourceOrigin.PRODUCT_PROP
+          else -> DataSourceOrigin.BUNDLED_DEFAULT
+        }
+
+        FrameworkStatusReport(
+          executionState = executionState,
+          activeSource = activeOrigin,
+          reportedByFramework = fwOrigin != null,
+          settingsGlobalHasPayload = globalHasPayload,
+          settingsGlobalInSync = globalInSync,
+          providerIpcReady = providerReady,
+          providerProfilesCount = profilesCount,
+          providerMappingsCount = mappingsCount,
+          productFileReadable = productReadable,
+          lastPackage = telemetry.lastPackage ?: if (selfCheckMatched) app.packageName else null,
+          lastProfile = telemetry.lastProfile ?: if (selfCheckMatched) selfProfile?.id else null,
+          lastTimestampMs = telemetry.lastTimestampMs,
+          checkedAtMs = System.currentTimeMillis(),
+        )
       }
-      providerTestFlow.value = result
+      frameworkStatusFlow.value = report
     }
   }
 

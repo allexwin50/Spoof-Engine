@@ -220,9 +220,7 @@ fun StomoSpoofApp(
               composable(StomoDest.PROVIDER.route) {
                 ProviderCoherenceScreen(
                   uiState = uiState,
-                  onTestProvider = viewModel::testProviderLookup,
-                  onImportRawProp = viewModel::importRawProp,
-                  onClearDynamicState = viewModel::clearDynamicState,
+                  onRefreshStatus = viewModel::refreshFrameworkStatus,
                 )
               }
             }

@@ -91,24 +91,34 @@
     <string name="btn_save_temp">Save Temporary</string>
 
     <!-- Provider Screen -->
-    <string name="ipc_test_title">Live IPC Test</string>
-    <string name="authority_label">Authority: content://%1$s</string>
-    <string name="label_package_to_query">Package to query</string>
-    <string name="btn_query_provider_now">Query ContentProvider Now</string>
-    <string name="test_match_title">MATCH → [profile.%1$s]</string>
-    <string name="test_no_link_title">NO LINK for %1$s</string>
-    <string name="dynamic_payload_title">Dynamic Payload (.prop)</string>
-    <string name="btn_import">Import</string>
-    <string name="btn_export">Export</string>
-    <string name="btn_edit">Edit</string>
-    <string name="btn_copy">Copy</string>
-    <string name="cd_clear_dynamic">Clear links and temporary profiles</string>
-    <string name="more_lines_suffix">\n… (%1$d lines)</string>
-    <string name="coherence_title">framework.jar Coherence</string>
-    <string name="coherence_desc">Fixed profiles and initial links come from /product/etc/assets/games_spoof.prop. Any user edits or temporary profiles are persisted via ContentProvider IPC and Settings.Global, surviving app data clear.</string>
-    <string name="btn_copy_java_snippet">Copy Java Snippet</string>
-    <string name="raw_editor_title">Import / Edit Temporary Profiles &amp; Links</string>
-    <string name="btn_apply">Apply</string>
+    <string name="fw_section_execution">FRAMEWORK EXECUTION</string>
+    <string name="fw_badge_active">Active</string>
+    <string name="fw_badge_verified">Verified</string>
+    <string name="fw_badge_waiting">Waiting</string>
+    <string name="fw_status_active_title">Spoofs running in framework.jar</string>
+    <string name="fw_status_active_desc">framework.jar reported applying a spoof profile via system telemetry.</string>
+    <string name="fw_status_self_title">Spoof confirmed on this app</string>
+    <string name="fw_status_self_desc">Live Build properties match the profile linked to this package.</string>
+    <string name="fw_status_waiting_title">Waiting for framework.jar confirmation</string>
+    <string name="fw_status_waiting_desc">Data channels are ready. Live execution confirms automatically once framework.jar reports status in Settings.Global.</string>
+    <string name="fw_label_last_app">Last app</string>
+    <string name="fw_label_last_profile">Profile applied</string>
+    <string name="fw_label_last_time">Last reported</string>
+    <string name="fw_section_source">DATA SOURCE</string>
+    <string name="origin_settings_global">Settings.Global</string>
+    <string name="origin_content_provider">ContentProvider IPC</string>
+    <string name="origin_product_prop">/product games_spoof.prop</string>
+    <string name="origin_bundled_default">Bundled Default Catalog</string>
+    <string name="fw_source_reported_by_fw">Reported directly by framework.jar</string>
+    <string name="fw_source_detected_channel">Primary available source (read priority)</string>
+    <string name="channel_state_synced">Synced</string>
+    <string name="channel_state_present">Available</string>
+    <string name="channel_state_provider_ok">%1$d profiles • %2$d apps</string>
+    <string name="channel_state_readable">Readable</string>
+    <string name="channel_state_not_found">Not found</string>
+    <string name="channel_state_unavailable">Unavailable</string>
+    <string name="channel_badge_in_use">PRIMARY</string>
+    <string name="btn_refresh_status">Refresh Status</string>
 
     <!-- Messages -->
     <string name="msg_linked_app">Linked %1$s → %2$s. Reopen target app to apply.</string>

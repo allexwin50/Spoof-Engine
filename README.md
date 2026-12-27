@@ -135,13 +135,24 @@ O repositório conta com dois workflows em `.github/workflows/`:
 
 ### Assinatura permanente de release (recomendado)
 
-Sem Secrets configurados, o workflow gera uma chave temporária automaticamente para que a release funcione de primeira. Para manter a **mesma assinatura** entre todas as atualizações, adicione em *Settings → Secrets and variables → Actions*:
+Adicione em *Settings → Secrets and variables → Actions* uma das opções abaixo (prioridade na ordem listada):
+
+**Opção 1 — Platform Key da ROM (recomendado para `/product/priv-app`):**
+
+| Secret | Valor |
+| :--- | :--- |
+| `PLATFORM_PK8` | Chave privada `platform.pk8` em Base64 (DER ou PEM) |
+| `PLATFORM_X509_PEM` | Certificado `platform.x509.pem` em Base64 (ou PEM puro) |
+
+**Opção 2 — Keystore JKS/PKCS12:**
 
 | Secret | Valor |
 | :--- | :--- |
 | `KEYSTORE_BASE64` | Sua keystore PKCS12/JKS (alias `upload`) convertida em Base64 (`base64 -w0 my-upload-key.jks`) |
 | `STORE_PASSWORD` | Senha da keystore |
 | `KEY_PASSWORD` | Senha da chave (`upload`) |
+
+Sem Secrets configurados, o workflow gera uma chave temporária automaticamente para não quebrar a publicação.
 
 ### Criar uma release versionada
 

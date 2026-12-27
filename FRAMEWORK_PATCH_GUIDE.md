@@ -43,3 +43,18 @@ try {
 
 // 3) Fallback para o arquivo padrão /product/etc/assets/games_spoof.prop
 ```
+
+## Confirmação ao Vivo na Aba Provedor (Opcional)
+
+Para a aba **Provedor** confirmar que o `framework.jar` está executando os spoofs e exibir exatamente de qual fonte ele leu, grave estas chaves em `Settings.Global` logo após aplicar o perfil (quando o processo tiver permissão `WRITE_SECURE_SETTINGS`):
+
+```java
+// source: "settings_global" | "content_provider" | "product_prop"
+ContentResolver cr = context.getContentResolver();
+Settings.Global.putString(cr, "stomo_games_spoof_fw_status", "active");
+Settings.Global.putString(cr, "stomo_games_spoof_fw_source", usedSource);
+Settings.Global.putString(cr, "stomo_games_spoof_fw_last_pkg", packageName);
+Settings.Global.putString(cr, "stomo_games_spoof_fw_last_profile", profileId);
+Settings.Global.putString(cr, "stomo_games_spoof_fw_last_ts", String.valueOf(System.currentTimeMillis()));
+```
+
