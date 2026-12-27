@@ -1,0 +1,209 @@
+# Galaxy Z Fold 5
+[profile.galaxyzfold5]
+manufacturer=samsung
+brand=samsung
+device=q5q
+model=SM-F9460
+name=q5qzs
+
+# Redmagic 11 Pro
+[profile.redmagic11pro]
+manufacturer=ZTE
+brand=nubia
+device=NX809J
+model=NX809J
+name=NX809J
+
+# Redmagic 12 Pro
+[profile.redmagic12pro]
+manufacturer=ZTE
+brand=REDMAGIC
+device=NX819J_A
+model=NX819J
+name=NX819J-UN
+
+# Lenovo Y700
+[profile.lenovo_y700]
+manufacturer=Lenovo
+brand=lenovo
+device=TB-9707F
+model=Lenovo TB-9707F
+name=TB-9707F
+
+# Infinix GT 50 Pro
+[profile.infinix_gt50pro]
+manufacturer=INFINIX
+brand=INFINIX
+device=Infinix-X6891
+model=Infinix X6891
+name=X6891-OP
+
+# Rog Phone 8 Pro
+[profile.rogphone8pro]
+manufacturer=asus
+brand=asus
+device=ASUS_AI2401_A
+model=ASUS_AI2401_A
+name=WW_AI2401
+
+# Google Pixel
+[profile.google_pixel]
+manufacturer=Google
+brand=google
+device=sailfish
+model=Pixel
+name=sailfish
+build_id=QP1A.191005.007.A3
+incremental=5972272
+type=user
+tags=release-keys
+fingerprint=google/sailfish/sailfish:10/QP1A.191005.007.A3/5972272:user/release-keys
+security_patch=2019-10-06
+release=10
+device_initial_sdk_int=25
+board=sailfish
+
+# Google Pixel 11 Pro XL
+[profile.google_pixel_11_pro_xl]
+manufacturer=Google
+brand=google
+device=kodiak
+model=Pixel 11 Pro XL
+name=kodiak
+build_id=CP4A.261105.040.D1
+incremental=16731845
+type=user
+tags=release-keys
+fingerprint=google/kodiak/kodiak:17/CP4A.261105.040.D1/16731845:user/release-keys
+security_patch=2026-11-05
+release=17
+# device_initial_sdk_int=
+# board=
+
+[map]
+# PUBG Mobile (Global)
+com.tencent.ig=galaxyzfold5
+# PUBG Mobile Flash (Global)
+com.tencent.igfit=galaxyzfold5
+# PUBG Mobile (Korea)
+com.pubg.krmobile=galaxyzfold5
+# PUBG Mobile Flash (Korea)
+com.pubg.krmobilefit=galaxyzfold5
+# PUBG Mobile (Vietnam)
+com.vng.pubgmobile=galaxyzfold5
+# PUBG Mobile Flash (Vietnam)
+com.vng.pubgmobilefit=galaxyzfold5
+# PUBG Mobile (Taiwan)
+com.rekoo.pubgm=galaxyzfold5
+# PUBG Mobile Flash (Taiwan)
+com.rekoo.pubgmfit=galaxyzfold5
+# Battlegrounds Mobile (India)
+com.pubg.imobile=galaxyzfold5
+# Battlegrounds Mobile Flash (India)
+com.pubg.imobilefit=galaxyzfold5
+
+# Call of Duty Mobile
+com.activision.callofduty.shooter=redmagic12pro
+# Call of Duty Mobile (Garena)
+com.garena.game.codm=redmagic12pro
+# Call of Duty Mobile (Vietnam)
+com.vng.codmvn=redmagic12pro
+# Warzone Mobile
+com.activision.callofduty.warzone=redmagic12pro
+
+# Free Fire
+com.dts.freefireth=infinix_gt50pro
+# Free Fire MAX
+com.dts.freefiremax=infinix_gt50pro
+
+# Arena Breakout
+com.proximabeta.mf.uamo=redmagic12pro
+# Blood Strike
+com.netease.newspike=redmagic12pro
+# Standoff 2
+com.axlebolt.standoff2=redmagic12pro
+# Critical Ops
+com.criticalforceentertainment.criticalops=redmagic12pro
+# Delta Force
+com.garena.game.df=redmagic12pro
+# Farlight 84
+com.miraclegames.farlight84=redmagic12pro
+# Asphalt 9
+com.gameloft.android.ANMP.GloftA9HM=redmagic12pro
+# Asphalt 8
+com.gameloft.android.ANMP.GloftA8HM=redmagic12pro
+# Asphalt Nitro
+com.gameloft.android.ANMP.GloftANHM=redmagic12pro
+# CSR Racing 2
+com.naturalmotion.customstreetracer2=redmagic12pro
+# Real Racing 3
+com.ea.games.r3_row=redmagic12pro
+# Need for Speed No Limits
+com.ea.game.nfsnl_row=redmagic12pro
+# Genshin Impact
+com.miHoYo.GenshinImpact=redmagic12pro
+# Warframe
+com.digitalextremes.warframemobile=redmagic12pro
+# Honor of Kings
+com.levelinfinite.sgameGlobal=redmagic12pro
+# League of Legends: Wild Rift
+com.riotgames.league.wildrift=redmagic12pro
+# Fortnite
+com.epicgames.fortnite=redmagic12pro
+
+# Photos
+com.google.android.apps.photos=redmagic12pro
+# Search (Google App)
+com.google.android.googlequicksearchbox=redmagic12pro
+# Gemini
+com.google.android.apps.bard=redmagic12pro
+# Wallpapers
+com.google.android.apps.wallpaper=redmagic12pro
+# Teclado (Gboard)
+com.google.android.inputmethod.latin=redmagic12pro
+# Google AI
+com.google.android.as.oss=redmagic12pro
+# Google AI
+com.google.android.as=redmagic12pro
+# Google AI
+com.google.android.aicore=redmagic12pro
+
+# galaxyzfold5
+# redmagic11pro
+# redmagic12pro
+# lenovo_y700
+# rogphone8pro
+# infinix_gt50pro
+# google_pixel
+# google_pixel_11_pro_xl
+
+# CHAVE NO .PROP       CAMPO ALTERADO NO APP
+# manufacturer            Build.MANUFACTURER
+# brand                   Build.BRAND
+# device                   Build.DEVICE
+# model                   Build.MODEL
+# name (ou product)       Build.PRODUCT
+# board                   Build.BOARD
+# build_id (ou id)          Build.ID
+# type                    Build.TYPE
+# tags                    Build.TAGS
+# fingerprint              Build.FINGERPRINT
+# incremental             Build.VERSION.INCREMENTAL
+# security_patch          Build.VERSION.SECURITY_PATCH
+# release                 Build.VERSION.RELEASE e RELEASE_OR_CODENAME
+# device_initial_sdk_int    Build.VERSION.DEVICE_INITIAL_SDK_INT (inteiro)
+
+# manufacturer=Google
+# brand=google
+# device=
+# model=
+# name=
+# build_id=
+# incremental=
+# type=user
+# tags=release-keys
+# fingerprint=
+# security_patch=
+# release=
+# device_initial_sdk_int=
+# board=

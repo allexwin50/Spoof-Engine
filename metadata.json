@@ -1,0 +1,6 @@
+{
+  "name": "Stomo Spoof",
+  "description": "Dynamic device property spoofing provider and per-app profile manager for Stomo Engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

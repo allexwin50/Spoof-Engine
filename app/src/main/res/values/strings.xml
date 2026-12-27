@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stomo Spoof</string>
+
+    <!-- Navigation -->
+    <string name="nav_apps">Apps</string>
+    <string name="nav_profiles">Profiles</string>
+    <string name="nav_provider">Provider</string>
+
+    <!-- Sources & Channels -->
+    <string name="source_system_product">/product/etc/assets/games_spoof.prop</string>
+    <string name="source_bundled_template">Default System Catalog</string>
+    <string name="channel_content_provider">ContentProvider (IPC)</string>
+    <string name="channel_settings_global">Settings.Global (System)</string>
+    <string name="channel_app_private">App Storage</string>
+
+    <!-- App Filters -->
+    <string name="filter_all">All</string>
+    <string name="filter_linked">Linked</string>
+    <string name="filter_games">Games</string>
+    <string name="filter_user">User</string>
+    <string name="filter_system">System</string>
+
+    <!-- Apps Screen -->
+    <string name="provider_active_badge">PROVIDER ACTIVE</string>
+    <string name="badge_system_priv">System • Priv</string>
+    <string name="badge_provider_ipc">Provider IPC</string>
+    <string name="stat_linked">Linked</string>
+    <string name="stat_linked_sub">In app</string>
+    <string name="stat_fixed">Fixed</string>
+    <string name="stat_fixed_sub">/product</string>
+    <string name="stat_temp">Temp</string>
+    <string name="stat_temp_sub">Created</string>
+    <string name="catalog_label">Catalog: %1$s</string>
+    <string name="btn_read_product">Read /product</string>
+    <string name="btn_sync">Sync</string>
+    <string name="cd_manual_link">Link package manually</string>
+    <string name="search_apps_hint">Search app, package, or profile…</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_refresh_apps">Refresh installed apps</string>
+    <string name="scanning_apps">Scanning installed packages…</string>
+    <string name="cd_game_badge">Game</string>
+    <string name="btn_link">Link</string>
+    <string name="cd_app_icon">Icon for %1$s</string>
+    <string name="btn_remove_spoof">Remove Spoof</string>
+    <string name="btn_app_info">App Info / Close</string>
+    <string name="available_profiles_title">Available Profiles</string>
+    <string name="cd_fixed_profile">Fixed system profile</string>
+    <string name="cd_active_profile">Active profile</string>
+    <string name="empty_filter_title">No apps in this filter</string>
+    <string name="empty_search_title">No results for \"%1$s\"</string>
+    <string name="empty_apps_desc">Clear filters or link any package manually using the + button.</string>
+    <string name="btn_show_all_apps">Show all apps</string>
+    <string name="manual_link_title">Link Package Manually</string>
+    <string name="manual_link_desc">Link any package name here even before installing the app.</string>
+    <string name="label_package_name">Package Name</string>
+    <string name="hint_package_name">e.g. com.tencent.ig</string>
+    <string name="label_comment_optional">Comment / Name (optional)</string>
+    <string name="hint_comment_optional">e.g. PUBG Mobile (Global)</string>
+    <string name="label_profile">Profile:</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Profiles Screen -->
+    <string name="profiles_title">Profile Catalog</string>
+    <string name="profiles_subtitle">System profiles in /product are fixed and protected. Create temporary profiles with + or duplicate any profile.</string>
+    <string name="section_temp_profiles">TEMPORARY PROFILES (%1$d)</string>
+    <string name="section_fixed_profiles">FIXED SYSTEM PROFILES (%1$d)</string>
+    <string name="cd_add_temp_profile">Create temporary profile</string>
+    <string name="badge_fixed">Fixed</string>
+    <string name="badge_temp">Temporary</string>
+    <string name="empty_template_usage">Empty template (%1$d app(s))</string>
+    <string name="profile_summary_usage">%1$s • %2$d app(s)</string>
+    <string name="cd_collapse_props">Collapse properties</string>
+    <string name="cd_expand_props">Expand properties</string>
+    <string name="empty_template_hint">Template with no filled fields. Duplicate as temporary to fill and test.</string>
+    <string name="btn_create_temp">Create Temporary</string>
+    <string name="cd_edit_temp_profile">Edit temporary profile</string>
+    <string name="cd_delete_temp_profile">Delete temporary profile</string>
+    <string name="delete_temp_dialog_title">Delete Temporary Profile?</string>
+    <string name="delete_temp_dialog_body">This will remove [%1$s] and unlink any apps using this temporary profile.</string>
+    <string name="btn_delete">Delete</string>
+    <string name="editor_new_temp_title">New Temporary Profile</string>
+    <string name="editor_edit_title">Edit [%1$s]</string>
+    <string name="field_display_name">Display Name</string>
+    <string name="hint_display_name">e.g. Redmagic 12 Pro Custom</string>
+    <string name="field_section_id">Section ID [profile.&lt;id&gt;]</string>
+    <string name="hint_section_id">e.g. redmagic12pro_temp</string>
+    <string name="field_initial_sdk">device_initial_sdk_int (integer)</string>
+    <string name="hint_initial_sdk">e.g. 25</string>
+    <string name="btn_save_temp">Save Temporary</string>
+
+    <!-- Provider Screen -->
+    <string name="ipc_test_title">Live IPC Test</string>
+    <string name="authority_label">Authority: content://%1$s</string>
+    <string name="label_package_to_query">Package to query</string>
+    <string name="btn_query_provider_now">Query ContentProvider Now</string>
+    <string name="test_match_title">MATCH → [profile.%1$s]</string>
+    <string name="test_no_link_title">NO LINK for %1$s</string>
+    <string name="dynamic_payload_title">Dynamic Payload (.prop)</string>
+    <string name="btn_import">Import</string>
+    <string name="btn_export">Export</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_copy">Copy</string>
+    <string name="cd_clear_dynamic">Clear links and temporary profiles</string>
+    <string name="more_lines_suffix">\n… (%1$d lines)</string>
+    <string name="coherence_title">framework.jar Coherence</string>
+    <string name="coherence_desc">Fixed profiles and initial links come from /product/etc/assets/games_spoof.prop. Any user edits or temporary profiles are persisted via ContentProvider IPC and Settings.Global, surviving app data clear.</string>
+    <string name="btn_copy_java_snippet">Copy Java Snippet</string>
+    <string name="raw_editor_title">Import / Edit Temporary Profiles &amp; Links</string>
+    <string name="btn_apply">Apply</string>
+
+    <!-- Messages -->
+    <string name="msg_linked_app">Linked %1$s → %2$s. Reopen target app to apply.</string>
+    <string name="msg_unlinked_app">Spoof removed from %1$s</string>
+    <string name="msg_temp_saved">Temporary profile [%1$s] saved to provider</string>
+    <string name="msg_invalid_profile_id">Invalid profile ID</string>
+    <string name="msg_temp_deleted">Temporary profile [%1$s] deleted</string>
+    <string name="msg_fixed_cannot_delete">Fixed profiles from %1$s cannot be deleted</string>
+    <string name="msg_catalog_reloaded">Catalog reloaded from %1$s (%2$d fixed profiles)</string>
+    <string name="msg_using_default_catalog">Using default catalog (%1$s)</string>
+    <string name="msg_empty_prop">The .prop content is empty</string>
+    <string name="msg_imported_summary">Imported: %1$d temporary profiles and %2$d links</string>
+    <string name="msg_dynamic_cleared">Links and temporary profiles cleared (fixed profiles kept)</string>
+    <string name="msg_synced_provider_and_global">Synced to ContentProvider + Settings.Global</string>
+    <string name="msg_synced_provider_only">Synced via ContentProvider IPC</string>
+    <string name="err_system_prop_missing">File not found at %1$s</string>
+    <string name="err_system_prop_unreadable">No read permission at %1$s</string>
+</resources>

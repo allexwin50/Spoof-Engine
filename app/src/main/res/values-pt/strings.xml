@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stomo Spoof</string>
+
+    <!-- Navigation -->
+    <string name="nav_apps">Apps</string>
+    <string name="nav_profiles">Perfis</string>
+    <string name="nav_provider">Provedor</string>
+
+    <!-- Sources & Channels -->
+    <string name="source_system_product">/product/etc/assets/games_spoof.prop</string>
+    <string name="source_bundled_template">Catálogo Padrão do Sistema</string>
+    <string name="channel_content_provider">ContentProvider (IPC)</string>
+    <string name="channel_settings_global">Settings.Global (Sistema)</string>
+    <string name="channel_app_private">Armazenamento do App</string>
+
+    <!-- App Filters -->
+    <string name="filter_all">Todos</string>
+    <string name="filter_linked">Vinculados</string>
+    <string name="filter_games">Jogos</string>
+    <string name="filter_user">Usuário</string>
+    <string name="filter_system">Sistema</string>
+
+    <!-- Apps Screen -->
+    <string name="provider_active_badge">PROVEDOR ATIVO</string>
+    <string name="badge_system_priv">Sistema • Priv</string>
+    <string name="badge_provider_ipc">Provider IPC</string>
+    <string name="stat_linked">Vinculados</string>
+    <string name="stat_linked_sub">Apps no app</string>
+    <string name="stat_fixed">Fixos</string>
+    <string name="stat_fixed_sub">/product</string>
+    <string name="stat_temp">Temp.</string>
+    <string name="stat_temp_sub">Criados</string>
+    <string name="catalog_label">Catálogo: %1$s</string>
+    <string name="btn_read_product">Ler /product</string>
+    <string name="btn_sync">Sincronizar</string>
+    <string name="cd_manual_link">Vincular pacote manualmente</string>
+    <string name="search_apps_hint">Buscar app, pacote ou perfil…</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_clear_search">Limpar busca</string>
+    <string name="cd_refresh_apps">Atualizar lista de aplicativos</string>
+    <string name="scanning_apps">Escaneando pacotes instalados…</string>
+    <string name="cd_game_badge">Jogo</string>
+    <string name="btn_link">Vincular</string>
+    <string name="cd_app_icon">Ícone de %1$s</string>
+    <string name="btn_remove_spoof">Remover Spoof</string>
+    <string name="btn_app_info">Info / Fechar App</string>
+    <string name="available_profiles_title">Perfis Disponíveis</string>
+    <string name="cd_fixed_profile">Perfil fixo do sistema</string>
+    <string name="cd_active_profile">Perfil ativo</string>
+    <string name="empty_filter_title">Nenhum app neste filtro</string>
+    <string name="empty_search_title">Nenhum resultado para \"%1$s\"</string>
+    <string name="empty_apps_desc">Você pode limpar os filtros ou vincular qualquer pacote manualmente pelo botão +.</string>
+    <string name="btn_show_all_apps">Mostrar todos os apps</string>
+    <string name="manual_link_title">Vincular Pacote Manualmente</string>
+    <string name="manual_link_desc">Vincule qualquer pacote aqui no app mesmo antes da instalação.</string>
+    <string name="label_package_name">Package Name</string>
+    <string name="hint_package_name">ex: com.tencent.ig</string>
+    <string name="label_comment_optional">Comentário / Nome (opcional)</string>
+    <string name="hint_comment_optional">ex: PUBG Mobile (Global)</string>
+    <string name="label_profile">Perfil:</string>
+    <string name="btn_cancel">Cancelar</string>
+
+    <!-- Profiles Screen -->
+    <string name="profiles_title">Catálogo de Perfis</string>
+    <string name="profiles_subtitle">Perfis do sistema em /product são fixos e protegidos. Crie perfis temporários pelo + ou duplique qualquer perfil.</string>
+    <string name="section_temp_profiles">PERFIS TEMPORÁRIOS (%1$d)</string>
+    <string name="section_fixed_profiles">PERFIS FIXOS DO SISTEMA (%1$d)</string>
+    <string name="cd_add_temp_profile">Criar perfil temporário</string>
+    <string name="badge_fixed">Fixo</string>
+    <string name="badge_temp">Temporário</string>
+    <string name="empty_template_usage">Template vazio (%1$d app(s))</string>
+    <string name="profile_summary_usage">%1$s • %2$d app(s)</string>
+    <string name="cd_collapse_props">Recolher propriedades</string>
+    <string name="cd_expand_props">Expandir propriedades</string>
+    <string name="empty_template_hint">Modelo sem valores preenchidos. Duplique como temporário para preencher e testar.</string>
+    <string name="btn_create_temp">Criar Temporário</string>
+    <string name="cd_edit_temp_profile">Editar perfil temporário</string>
+    <string name="cd_delete_temp_profile">Excluir perfil temporário</string>
+    <string name="delete_temp_dialog_title">Excluir Perfil Temporário?</string>
+    <string name="delete_temp_dialog_body">Isso removerá [%1$s] e desvinculará os apps que usam este perfil temporário.</string>
+    <string name="btn_delete">Excluir</string>
+    <string name="editor_new_temp_title">Novo Perfil Temporário</string>
+    <string name="editor_edit_title">Editar [%1$s]</string>
+    <string name="field_display_name">Nome de Exibição</string>
+    <string name="hint_display_name">ex: Redmagic 12 Pro Custom</string>
+    <string name="field_section_id">ID da Seção [profile.&lt;id&gt;]</string>
+    <string name="hint_section_id">ex: redmagic12pro_temp</string>
+    <string name="field_initial_sdk">device_initial_sdk_int (inteiro)</string>
+    <string name="hint_initial_sdk">ex: 25</string>
+    <string name="btn_save_temp">Salvar Temporário</string>
+
+    <!-- Provider Screen -->
+    <string name="ipc_test_title">Teste em Tempo Real (IPC)</string>
+    <string name="authority_label">Authority: content://%1$s</string>
+    <string name="label_package_to_query">Pacote para consultar</string>
+    <string name="btn_query_provider_now">Consultar ContentProvider Agora</string>
+    <string name="test_match_title">MATCH → [profile.%1$s]</string>
+    <string name="test_no_link_title">SEM VÍNCULO para %1$s</string>
+    <string name="dynamic_payload_title">Payload Dinâmico (.prop)</string>
+    <string name="btn_import">Importar</string>
+    <string name="btn_export">Exportar</string>
+    <string name="btn_edit">Editar</string>
+    <string name="btn_copy">Copiar</string>
+    <string name="cd_clear_dynamic">Limpar vínculos e perfis temporários</string>
+    <string name="more_lines_suffix">\n… (%1$d linhas)</string>
+    <string name="coherence_title">Coerência framework.jar</string>
+    <string name="coherence_desc">Os perfis fixos e vínculos iniciais vêm de /product/etc/assets/games_spoof.prop. Qualquer alteração ou perfil temporário fica salvo no app via ContentProvider IPC e Settings.Global, resistindo inclusive à limpeza de dados.</string>
+    <string name="btn_copy_java_snippet">Copiar Snippet Java</string>
+    <string name="raw_editor_title">Importar / Editar Temporários e Vínculos</string>
+    <string name="btn_apply">Aplicar</string>
+
+    <!-- Messages -->
+    <string name="msg_linked_app">Vinculado %1$s → %2$s. Reabra o app alvo para aplicar.</string>
+    <string name="msg_unlinked_app">Spoof removido de %1$s</string>
+    <string name="msg_temp_saved">Perfil temporário [%1$s] salvo no provedor</string>
+    <string name="msg_invalid_profile_id">ID de perfil inválido</string>
+    <string name="msg_temp_deleted">Perfil temporário [%1$s] excluído</string>
+    <string name="msg_fixed_cannot_delete">Perfis fixos de %1$s não podem ser apagados</string>
+    <string name="msg_catalog_reloaded">Catálogo recarregado de %1$s (%2$d perfis fixos)</string>
+    <string name="msg_using_default_catalog">Usando catálogo padrão (%1$s)</string>
+    <string name="msg_empty_prop">O conteúdo .prop está vazio</string>
+    <string name="msg_imported_summary">Importado: %1$d perfis temporários e %2$d vínculos</string>
+    <string name="msg_dynamic_cleared">Vínculos e perfis temporários limpos (perfis fixos preservados)</string>
+    <string name="msg_synced_provider_and_global">Sincronizado em ContentProvider + Settings.Global</string>
+    <string name="msg_synced_provider_only">Sincronizado via ContentProvider IPC</string>
+    <string name="err_system_prop_missing">Arquivo não encontrado em %1$s</string>
+    <string name="err_system_prop_unreadable">Sem permissão de leitura em %1$s</string>
+</resources>

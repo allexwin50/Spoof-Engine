@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy this file to /product/etc/permissions/privapp-permissions-com.android.stomo.spoofer.xml -->
+<!-- Install APK to /product/priv-app/StomoSpoof/StomoSpoof.apk -->
+<permissions>
+    <privapp-permissions package="com.android.stomo.spoofer">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.WRITE_SETTINGS" />
+    </privapp-permissions>
+</permissions>
