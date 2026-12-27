@@ -1,0 +1,154 @@
+name: Publish Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag customizada da release (opcional, ex: v1.0.0)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew || true
+
+      - name: Restore debug keystore for unit tests
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            tr -d '\n\r ' < debug.keystore.base64 | base64 -d > debug.keystore
+          else
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Usando keystore de release configurada nos GitHub Secrets."
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "USING_TEMP_KEYSTORE=false" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets KEYSTORE_BASE64, STORE_PASSWORD e KEY_PASSWORD não configurados. Gerando assinatura temporária para esta release."
+            TEMP_PASS=$(openssl rand -hex 24)
+            echo "::add-mask::$TEMP_PASS"
+            keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \
+              -storetype PKCS12 \
+              -storepass "$TEMP_PASS" -alias upload -keypass "$TEMP_PASS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Stomo Spoof,O=Stomo,C=BR"
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "USING_TEMP_KEYSTORE=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Release APK
+        run: ./gradlew :app:assembleRelease
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          cp app/build/outputs/apk/release/app-release.apk release-assets/StomoSpoof-release.apk
+          cp system-config/privapp-permissions-com.android.stomo.spoofer.xml release-assets/privapp-permissions-com.android.stomo.spoofer.xml
+          (cd release-assets && sha256sum StomoSpoof-release.apk > StomoSpoof-release.apk.sha256)
+
+      - name: Resolve release tag and notes
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+            NAME="Stomo Spoof $TAG"
+            MAKE_LATEST="true"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            NAME="Stomo Spoof $TAG"
+            MAKE_LATEST="true"
+          else
+            TAG="latest"
+            NAME="Stomo Spoof (Latest Build #${GITHUB_RUN_NUMBER})"
+            MAKE_LATEST="true"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "make_latest=$MAKE_LATEST" >> "$GITHUB_OUTPUT"
+
+          SIGN_NOTE="Assinado com keystore permanente de release."
+          if [ "$USING_TEMP_KEYSTORE" = "true" ]; then
+            SIGN_NOTE="⚠️ Assinado com keystore temporária (adicione \`KEYSTORE_BASE64\`, \`STORE_PASSWORD\` e \`KEY_PASSWORD\` nos Secrets do repositório para assinatura fixa em atualizações)."
+          fi
+
+          {
+            echo "### 📦 Assets incluídos"
+            echo "- \`StomoSpoof-release.apk\` → instalar em \`/product/priv-app/StomoSpoof/StomoSpoof.apk\`"
+            echo "- \`privapp-permissions-com.android.stomo.spoofer.xml\` → copiar para \`/product/etc/permissions/\`"
+            echo "- \`StomoSpoof-release.apk.sha256\` → checksum SHA-256 do APK"
+            echo ""
+            echo "### 🔐 Assinatura"
+            echo "${SIGN_NOTE}"
+            echo ""
+            echo "### 🧩 Integração"
+            echo "- **Package:** \`com.android.stomo.spoofer\`"
+            echo "- **Authority:** \`content://com.android.stomo.spoofer.provider\`"
+            echo "- **Catálogo base:** \`/product/etc/assets/games_spoof.prop\`"
+          } > release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.name }}
+          body_path: release-notes.md
+          make_latest: ${{ steps.meta.outputs.make_latest }}
+          generate_release_notes: true
+          files: |
+            release-assets/StomoSpoof-release.apk
+            release-assets/privapp-permissions-com.android.stomo.spoofer.xml
+            release-assets/StomoSpoof-release.apk.sha256
+
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stomo-spoof-release-apk
+          path: release-assets/*
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$GITHUB_WORKSPACE/my-upload-key.jks" "$GITHUB_WORKSPACE/debug.keystore"
