@@ -63,13 +63,13 @@ fun FloatingPillNavBar(
   ) {
     Surface(
       shape = CircleShape,
-      color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.78f),
+      color = MaterialTheme.colorScheme.surfaceContainer,
       contentColor = MaterialTheme.colorScheme.onSurface,
       tonalElevation = 0.dp,
-      shadowElevation = 0.dp,
+      shadowElevation = 6.dp,
       border = BorderStroke(
         width = 1.dp,
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
+        color = MaterialTheme.colorScheme.outlineVariant,
       ),
       modifier = Modifier
         .widthIn(max = 420.dp)
@@ -88,9 +88,9 @@ fun FloatingPillNavBar(
 
           val bgColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
+              MaterialTheme.colorScheme.primaryContainer
             } else {
-              MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.56f)
+              MaterialTheme.colorScheme.surfaceContainerLowest
             },
             animationSpec = tween(durationMillis = 180),
             label = "nav_item_bg_${item.route}",
@@ -106,9 +106,9 @@ fun FloatingPillNavBar(
           )
           val borderColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+              MaterialTheme.colorScheme.primary
             } else {
-              MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)
+              MaterialTheme.colorScheme.outlineVariant
             },
             animationSpec = tween(durationMillis = 180),
             label = "nav_item_border_${item.route}",

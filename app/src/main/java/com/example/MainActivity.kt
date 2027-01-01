@@ -191,7 +191,7 @@ fun StomoSpoofApp(
           Row(modifier = Modifier.fillMaxSize()) {
             if (useRail) {
               NavigationRail(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
               ) {
                 StomoDest.entries.forEach { dest ->
