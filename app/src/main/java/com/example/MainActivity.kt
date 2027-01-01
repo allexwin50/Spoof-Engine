@@ -25,8 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -56,6 +54,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.SpoofViewModel
+import com.example.ui.components.FloatingNavItem
+import com.example.ui.components.FloatingPillNavBar
 import com.example.ui.components.HelpGuideDialog
 import com.example.ui.components.MonetAmbientBackdrop
 import com.example.ui.screens.AppsScreen
@@ -155,26 +155,23 @@ fun StomoSpoofApp(
         },
         bottomBar = {
           if (!useRail) {
-            NavigationBar(
-              containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.84f),
-            ) {
-              StomoDest.entries.forEach { dest ->
-                val selected = currentRoute == dest.route
-                val label = stringResource(dest.labelRes)
-                NavigationBarItem(
-                  selected = selected,
-                  onClick = { navigateTo(dest) },
-                  icon = {
-                    Icon(
-                      imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                      contentDescription = label,
-                    )
-                  },
-                  label = { Text(label) },
-                  modifier = Modifier.testTag("nav_${dest.route}"),
+            val navItems = remember {
+              StomoDest.entries.map { dest ->
+                FloatingNavItem(
+                  route = dest.route,
+                  labelRes = dest.labelRes,
+                  selectedIcon = dest.selectedIcon,
+                  unselectedIcon = dest.unselectedIcon,
                 )
               }
             }
+            FloatingPillNavBar(
+              items = navItems,
+              currentRoute = currentRoute,
+              onSelect = { item ->
+                StomoDest.entries.firstOrNull { it.route == item.route }?.let(navigateTo)
+              },
+            )
           }
         },
       ) { innerPadding ->
