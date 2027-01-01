@@ -1,13 +1,8 @@
 package com.example.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,8 +44,8 @@ data class FloatingNavItem(
 )
 
 /**
- * Floating pill navigation bar styled with Monet dynamic colors,
- * expanding the active tab with icon + label while keeping inactive tabs compact and circular.
+ * Floating pill navigation bar with 3 equal fixed-width buttons,
+ * darker Monet-tinted surfaces, and smooth color-only selection transitions.
  */
 @Composable
 fun FloatingPillNavBar(
@@ -63,32 +58,28 @@ fun FloatingPillNavBar(
     modifier = modifier
       .fillMaxWidth()
       .windowInsetsPadding(WindowInsets.navigationBars)
-      .padding(horizontal = 20.dp, vertical = 12.dp),
+      .padding(horizontal = 14.dp, vertical = 12.dp),
     contentAlignment = Alignment.Center,
   ) {
     Surface(
       shape = CircleShape,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+      color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
       contentColor = MaterialTheme.colorScheme.onSurface,
-      tonalElevation = 6.dp,
+      tonalElevation = 4.dp,
       shadowElevation = 10.dp,
       border = BorderStroke(
         width = 1.dp,
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.30f),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.24f),
       ),
-      modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+      modifier = Modifier
+        .widthIn(max = 420.dp)
+        .fillMaxWidth(),
     ) {
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(6.dp)
-          .animateContentSize(
-            animationSpec = spring(
-              dampingRatio = Spring.DampingRatioNoBouncy,
-              stiffness = Spring.StiffnessMediumLow,
-            )
-          ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+          .padding(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         items.forEach { item ->
@@ -97,26 +88,29 @@ fun FloatingPillNavBar(
 
           val bgColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.primary
+              MaterialTheme.colorScheme.primaryContainer
             } else {
-              MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+              MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.72f)
             },
+            animationSpec = tween(durationMillis = 180),
             label = "nav_item_bg_${item.route}",
           )
           val fgColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.onPrimary
+              MaterialTheme.colorScheme.onPrimaryContainer
             } else {
               MaterialTheme.colorScheme.onSurfaceVariant
             },
+            animationSpec = tween(durationMillis = 180),
             label = "nav_item_fg_${item.route}",
           )
           val borderColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.primary
+              MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
             } else {
-              MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)
+              MaterialTheme.colorScheme.outline.copy(alpha = 0.14f)
             },
+            animationSpec = tween(durationMillis = 180),
             label = "nav_item_border_${item.route}",
           )
 
@@ -126,8 +120,8 @@ fun FloatingPillNavBar(
             contentColor = fgColor,
             border = BorderStroke(1.dp, borderColor),
             modifier = Modifier
-              .then(if (selected) Modifier.weight(1f) else Modifier.width(52.dp))
-              .height(52.dp)
+              .weight(1f)
+              .height(50.dp)
               .clip(CircleShape)
               .clickable(
                 role = Role.Tab,
@@ -138,7 +132,7 @@ fun FloatingPillNavBar(
             Row(
               modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = if (selected) 16.dp else 0.dp),
+                .padding(horizontal = 4.dp),
               horizontalArrangement = Arrangement.Center,
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -146,25 +140,17 @@ fun FloatingPillNavBar(
                 imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                 contentDescription = label,
                 tint = fgColor,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(18.dp),
               )
-              AnimatedVisibility(
-                visible = selected,
-                enter = fadeIn(),
-                exit = fadeOut(),
-              ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                  Spacer(Modifier.width(8.dp))
-                  Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = fgColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                  )
-                }
-              }
+              Spacer(Modifier.width(4.dp))
+              Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = fgColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }

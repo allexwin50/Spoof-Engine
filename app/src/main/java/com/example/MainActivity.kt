@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -210,6 +213,10 @@ fun StomoSpoofApp(
             NavHost(
               navController = navController,
               startDestination = StomoDest.APPS.route,
+              enterTransition = { fadeIn(animationSpec = tween(150)) },
+              exitTransition = { fadeOut(animationSpec = tween(120)) },
+              popEnterTransition = { fadeIn(animationSpec = tween(150)) },
+              popExitTransition = { fadeOut(animationSpec = tween(120)) },
               modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 760.dp),
