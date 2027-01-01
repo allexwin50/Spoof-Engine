@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.SettingsGlobalBridge
@@ -51,12 +52,18 @@ fun ProviderCoherenceScreen(
   uiState: SpoofUiState,
   onRefreshStatus: () -> Unit,
   modifier: Modifier = Modifier,
+  bottomOverlayPadding: Dp = 0.dp,
 ) {
   val report = uiState.frameworkStatus
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+    contentPadding = PaddingValues(
+      start = 16.dp,
+      end = 16.dp,
+      top = 8.dp,
+      bottom = 24.dp + bottomOverlayPadding,
+    ),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     item(key = "framework_execution_card") {

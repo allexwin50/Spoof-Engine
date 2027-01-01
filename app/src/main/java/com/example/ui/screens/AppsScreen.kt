@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.InstalledAppInfo
@@ -104,6 +105,7 @@ fun AppsScreen(
   onResetDefaults: () -> Unit,
   onRefreshApps: () -> Unit,
   modifier: Modifier = Modifier,
+  bottomOverlayPadding: Dp = 0.dp,
 ) {
   val context = LocalContext.current
   var selectedAppForPicker by remember { mutableStateOf<InstalledAppInfo?>(null) }
@@ -121,7 +123,12 @@ fun AppsScreen(
   Column(modifier = modifier.fillMaxSize()) {
     LazyColumn(
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+      contentPadding = PaddingValues(
+        start = 16.dp,
+        end = 16.dp,
+        top = 8.dp,
+        bottom = 24.dp + bottomOverlayPadding,
+      ),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       item(key = "telemetry_header") {

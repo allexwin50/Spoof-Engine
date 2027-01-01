@@ -12,10 +12,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Apps
@@ -122,13 +127,34 @@ fun StomoSpoofApp(
   MonetAmbientBackdrop {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       val useRail = maxWidth >= 840.dp
+      val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+      val bottomOverlayPadding = if (!useRail) 72.dp + navBarBottomPadding else navBarBottomPadding
+      val navItems = remember {
+        StomoDest.entries.map { dest ->
+          FloatingNavItem(
+            route = dest.route,
+            labelRes = dest.labelRes,
+            selectedIcon = dest.selectedIcon,
+            unselectedIcon = dest.unselectedIcon,
+          )
+        }
+      }
 
       Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        contentWindowInsets = WindowInsets.safeDrawing.only(
+          WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+        ),
+        snackbarHost = {
+          SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+              .windowInsetsPadding(WindowInsets.navigationBars)
+              .padding(bottom = if (!useRail) 80.dp else 12.dp),
+          )
+        },
         topBar = {
           TopAppBar(
             title = {
@@ -156,98 +182,94 @@ fun StomoSpoofApp(
             ),
           )
         },
-        bottomBar = {
-          if (!useRail) {
-            val navItems = remember {
-              StomoDest.entries.map { dest ->
-                FloatingNavItem(
-                  route = dest.route,
-                  labelRes = dest.labelRes,
-                  selectedIcon = dest.selectedIcon,
-                  unselectedIcon = dest.unselectedIcon,
-                )
+      ) { innerPadding ->
+        Box(
+          modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding),
+        ) {
+          Row(modifier = Modifier.fillMaxSize()) {
+            if (useRail) {
+              NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f),
+                modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
+              ) {
+                StomoDest.entries.forEach { dest ->
+                  val selected = currentRoute == dest.route
+                  val label = stringResource(dest.labelRes)
+                  NavigationRailItem(
+                    selected = selected,
+                    onClick = { navigateTo(dest) },
+                    icon = {
+                      Icon(
+                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                        contentDescription = label,
+                      )
+                    },
+                    label = { Text(label) },
+                    modifier = Modifier.testTag("rail_${dest.route}"),
+                  )
+                }
               }
             }
+
+            Box(
+              modifier = Modifier.fillMaxSize(),
+              contentAlignment = Alignment.TopCenter,
+            ) {
+              NavHost(
+                navController = navController,
+                startDestination = StomoDest.APPS.route,
+                enterTransition = { fadeIn(animationSpec = tween(150)) },
+                exitTransition = { fadeOut(animationSpec = tween(120)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(150)) },
+                popExitTransition = { fadeOut(animationSpec = tween(120)) },
+                modifier = Modifier
+                  .fillMaxSize()
+                  .widthIn(max = 760.dp),
+              ) {
+                composable(StomoDest.APPS.route) {
+                  AppsScreen(
+                    uiState = uiState,
+                    onSearchChange = viewModel::setSearchQuery,
+                    onFilterSelect = viewModel::setFilter,
+                    onLinkApp = viewModel::linkAppToProfile,
+                    onUnlinkApp = viewModel::unlinkApp,
+                    onReloadSystemProp = viewModel::reloadFromSystemProp,
+                    onSyncDynamicChannels = viewModel::syncDynamicChannels,
+                    onResetDefaults = viewModel::resetToSystemDefaults,
+                    onRefreshApps = viewModel::refreshEnvironment,
+                    bottomOverlayPadding = bottomOverlayPadding,
+                  )
+                }
+                composable(StomoDest.PROFILES.route) {
+                  ProfilesScreen(
+                    uiState = uiState,
+                    onSaveTemporaryProfile = viewModel::saveTemporaryProfile,
+                    onDeleteTemporaryProfile = viewModel::deleteTemporaryProfile,
+                    bottomOverlayPadding = bottomOverlayPadding,
+                  )
+                }
+                composable(StomoDest.PROVIDER.route) {
+                  ProviderCoherenceScreen(
+                    uiState = uiState,
+                    onRefreshStatus = viewModel::refreshFrameworkStatus,
+                    bottomOverlayPadding = bottomOverlayPadding,
+                  )
+                }
+              }
+            }
+          }
+
+          if (!useRail) {
             FloatingPillNavBar(
               items = navItems,
               currentRoute = currentRoute,
               onSelect = { item ->
                 StomoDest.entries.firstOrNull { it.route == item.route }?.let(navigateTo)
               },
+              modifier = Modifier.align(Alignment.BottomCenter),
             )
-          }
-        },
-      ) { innerPadding ->
-        Row(
-          modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding),
-        ) {
-          if (useRail) {
-            NavigationRail(
-              containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f),
-            ) {
-              StomoDest.entries.forEach { dest ->
-                val selected = currentRoute == dest.route
-                val label = stringResource(dest.labelRes)
-                NavigationRailItem(
-                  selected = selected,
-                  onClick = { navigateTo(dest) },
-                  icon = {
-                    Icon(
-                      imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                      contentDescription = label,
-                    )
-                  },
-                  label = { Text(label) },
-                  modifier = Modifier.testTag("rail_${dest.route}"),
-                )
-              }
-            }
-          }
-
-          Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.TopCenter,
-          ) {
-            NavHost(
-              navController = navController,
-              startDestination = StomoDest.APPS.route,
-              enterTransition = { fadeIn(animationSpec = tween(150)) },
-              exitTransition = { fadeOut(animationSpec = tween(120)) },
-              popEnterTransition = { fadeIn(animationSpec = tween(150)) },
-              popExitTransition = { fadeOut(animationSpec = tween(120)) },
-              modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 760.dp),
-            ) {
-              composable(StomoDest.APPS.route) {
-                AppsScreen(
-                  uiState = uiState,
-                  onSearchChange = viewModel::setSearchQuery,
-                  onFilterSelect = viewModel::setFilter,
-                  onLinkApp = viewModel::linkAppToProfile,
-                  onUnlinkApp = viewModel::unlinkApp,
-                  onReloadSystemProp = viewModel::reloadFromSystemProp,
-                  onSyncDynamicChannels = viewModel::syncDynamicChannels,
-                  onResetDefaults = viewModel::resetToSystemDefaults,
-                  onRefreshApps = viewModel::refreshEnvironment,
-                )
-              }
-              composable(StomoDest.PROFILES.route) {
-                ProfilesScreen(
-                  uiState = uiState,
-                  onSaveTemporaryProfile = viewModel::saveTemporaryProfile,
-                  onDeleteTemporaryProfile = viewModel::deleteTemporaryProfile,
-                )
-              }
-              composable(StomoDest.PROVIDER.route) {
-                ProviderCoherenceScreen(
-                  uiState = uiState,
-                  onRefreshStatus = viewModel::refreshFrameworkStatus,
-                )
-              }
-            }
           }
         }
       }

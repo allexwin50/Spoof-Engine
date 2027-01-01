@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -65,6 +66,7 @@ fun ProfilesScreen(
   onSaveTemporaryProfile: (profile: SpoofProfile, originalId: String?) -> Unit,
   onDeleteTemporaryProfile: (String) -> Unit,
   modifier: Modifier = Modifier,
+  bottomOverlayPadding: Dp = 0.dp,
 ) {
   var editingTarget by remember { mutableStateOf<Pair<SpoofProfile, String?>?>(null) }
   var pendingDeleteProfile by remember { mutableStateOf<SpoofProfile?>(null) }
@@ -94,7 +96,9 @@ fun ProfilesScreen(
         },
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.testTag("add_profile_fab"),
+        modifier = Modifier
+          .padding(bottom = bottomOverlayPadding)
+          .testTag("add_profile_fab"),
       ) {
         Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_temp_profile))
       }
@@ -108,7 +112,7 @@ fun ProfilesScreen(
         start = 16.dp,
         end = 16.dp,
         top = 8.dp,
-        bottom = 88.dp,
+        bottom = 92.dp + bottomOverlayPadding,
       ),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
