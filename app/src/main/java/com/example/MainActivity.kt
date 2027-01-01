@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Hub
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -36,7 +38,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,6 +56,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.SpoofViewModel
+import com.example.ui.components.HelpGuideDialog
 import com.example.ui.components.MonetAmbientBackdrop
 import com.example.ui.screens.AppsScreen
 import com.example.ui.screens.ProfilesScreen
@@ -91,6 +96,7 @@ fun StomoSpoofApp(
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentRoute = navBackStackEntry?.destination?.route ?: StomoDest.APPS.route
   val snackbarHostState = remember { SnackbarHostState() }
+  var showHelpDialog by remember { mutableStateOf(false) }
 
   LaunchedEffect(uiState.statusMessage) {
     val msg = uiState.statusMessage
@@ -128,9 +134,22 @@ fun StomoSpoofApp(
                 style = MaterialTheme.typography.headlineMedium,
               )
             },
+            actions = {
+              IconButton(
+                onClick = { showHelpDialog = true },
+                modifier = Modifier.testTag("top_help_button"),
+              ) {
+                Icon(
+                  imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                  contentDescription = stringResource(R.string.cd_help),
+                  tint = MaterialTheme.colorScheme.onBackground,
+                )
+              }
+            },
             colors = TopAppBarDefaults.topAppBarColors(
               containerColor = Color.Transparent,
               titleContentColor = MaterialTheme.colorScheme.onBackground,
+              actionIconContentColor = MaterialTheme.colorScheme.onBackground,
             ),
           )
         },
@@ -207,6 +226,7 @@ fun StomoSpoofApp(
                   onUnlinkApp = viewModel::unlinkApp,
                   onReloadSystemProp = viewModel::reloadFromSystemProp,
                   onSyncDynamicChannels = viewModel::syncDynamicChannels,
+                  onResetDefaults = viewModel::resetToSystemDefaults,
                   onRefreshApps = viewModel::refreshEnvironment,
                 )
               }
@@ -227,6 +247,13 @@ fun StomoSpoofApp(
           }
         }
       }
+    }
+
+    if (showHelpDialog) {
+      HelpGuideDialog(
+        currentRoute = currentRoute,
+        onDismiss = { showHelpDialog = false },
+      )
     }
   }
 }

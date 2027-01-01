@@ -237,6 +237,20 @@ class SpoofViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
+  fun resetToSystemDefaults() {
+    viewModelScope.launch {
+      isBusyFlow.value = true
+      val (cfg, settingsOk) = repository.resetToSystemDefaults()
+      isBusyFlow.value = false
+      statusMessageFlow.value = if (settingsOk) {
+        str(R.string.msg_reset_defaults_global, cfg.mappings.size)
+      } else {
+        str(R.string.msg_reset_defaults_provider, cfg.mappings.size)
+      }
+      refreshFrameworkStatus()
+    }
+  }
+
   fun refreshFrameworkStatus() {
     viewModelScope.launch {
       val report = withContext(Dispatchers.IO) {

@@ -136,4 +136,47 @@
     <string name="msg_synced_provider_only">Sincronizado vía ContentProvider IPC</string>
     <string name="err_system_prop_missing">Archivo no encontrado en %1$s</string>
     <string name="err_system_prop_unreadable">Sin permiso de lectura en %1$s</string>
+
+    <!-- Reset Defaults -->
+    <string name="btn_reset_defaults">Restablecer Spoofs Predeterminados</string>
+    <string name="reset_defaults_dialog_title">¿Restablecer a los valores del sistema?</string>
+    <string name="reset_defaults_dialog_body">Esto elimina los perfiles temporales y cambios manuales, restaura el catálogo fijo de /product/etc/assets/games_spoof.prop y sincroniza Settings.Global.</string>
+    <string name="btn_reset_confirm">Restablecer y Sincronizar</string>
+    <string name="msg_reset_defaults_global">Valores restaurados y sincronizados en Settings.Global (%1$d apps)</string>
+    <string name="msg_reset_defaults_provider">Valores restaurados en ContentProvider (%1$d apps)</string>
+
+    <!-- Help Guide -->
+    <string name="cd_help">Guía de ayuda</string>
+    <string name="btn_close">Cerrar</string>
+    <string name="help_dialog_title">Guía de Menús y Opciones</string>
+    <string name="help_dialog_subtitle">Para qué sirve cada botón y sección de la app</string>
+    <string name="help_badge_current">Actual</string>
+    <string name="help_btn_got_it">Entendido</string>
+
+    <string name="help_apps_read_title">Leer /product</string>
+    <string name="help_apps_read_desc">Recarga el catálogo fijo desde /product/etc/assets/games_spoof.prop manteniendo tus perfiles temporales y vínculos personalizados.</string>
+    <string name="help_apps_sync_title">Sincronizar</string>
+    <string name="help_apps_sync_desc">Vuelve a escribir tus perfiles y vínculos actuales en Settings.Global y notifica al ContentProvider para publicarlos en vivo.</string>
+    <string name="help_apps_manual_title">Vincular manualmente (icono +)</string>
+    <string name="help_apps_manual_desc">Permite vincular cualquier nombre de paquete aunque la app aún no esté instalada.</string>
+    <string name="help_apps_reset_title">Restablecer Spoofs Predeterminados</string>
+    <string name="help_apps_reset_desc">Elimina perfiles temporales y cambios manuales, restaura los perfiles fijos y el [map] de /product y sincroniza Settings.Global.</string>
+    <string name="help_apps_search_title">Búsqueda, Actualizar y Filtros</string>
+    <string name="help_apps_search_desc">Filtra apps por nombre, paquete, perfil o categoría (Todos, Vinculados, Juegos, Usuario, Sistema) y vuelve a escanear los paquetes.</string>
+    <string name="help_apps_card_title">Tarjeta de App</string>
+    <string name="help_apps_card_desc">Toca cualquier app para asignar o cambiar su perfil, quitar el spoof o abrir la información del sistema.</string>
+
+    <string name="help_prof_fixed_title">Perfiles Fijos del Sistema</string>
+    <string name="help_prof_fixed_desc">Cargados desde /product/etc/assets/games_spoof.prop. Están protegidos contra borrado o edición, pero pueden duplicarse como temporales.</string>
+    <string name="help_prof_temp_title">Perfiles Temporales (botón +)</string>
+    <string name="help_prof_temp_desc">Perfiles creados por ti para probar en cualquier app. Se pueden editar y eliminar libremente.</string>
+    <string name="help_prof_expand_title">Expandir Perfil</string>
+    <string name="help_prof_expand_desc">Toca una tarjeta de perfil para ver todas las propiedades Build.*, duplicar como temporal o editar/eliminar.</string>
+
+    <string name="help_prov_exec_title">Ejecución del Framework</string>
+    <string name="help_prov_exec_desc">Indica si los spoofs están confirmados mediante telemetría de framework.jar en Settings.Global o autoverificación en esta app.</string>
+    <string name="help_prov_source_title">Origen de Datos</string>
+    <string name="help_prov_source_desc">Muestra de dónde se leen los spoofs (Settings.Global → ContentProvider IPC → /product games_spoof.prop) y el estado de cada canal.</string>
+    <string name="help_prov_refresh_title">Actualizar Estado</string>
+    <string name="help_prov_refresh_desc">Vuelve a comprobar en tiempo real Settings.Global, el ping del ContentProvider y el estado del framework.</string>
 </resources>

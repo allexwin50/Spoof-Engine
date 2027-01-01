@@ -136,4 +136,47 @@
     <string name="msg_synced_provider_only">Synced via ContentProvider IPC</string>
     <string name="err_system_prop_missing">File not found at %1$s</string>
     <string name="err_system_prop_unreadable">No read permission at %1$s</string>
+
+    <!-- Reset Defaults -->
+    <string name="btn_reset_defaults">Reset Default Spoofs</string>
+    <string name="reset_defaults_dialog_title">Reset to System Defaults?</string>
+    <string name="reset_defaults_dialog_body">This removes all temporary profiles and custom app edits, restores the fixed catalog from /product/etc/assets/games_spoof.prop, and syncs Settings.Global.</string>
+    <string name="btn_reset_confirm">Reset &amp; Sync</string>
+    <string name="msg_reset_defaults_global">Defaults restored and synced to Settings.Global (%1$d apps)</string>
+    <string name="msg_reset_defaults_provider">Defaults restored via ContentProvider (%1$d apps)</string>
+
+    <!-- Help Guide -->
+    <string name="cd_help">Help guide</string>
+    <string name="btn_close">Close</string>
+    <string name="help_dialog_title">Menu &amp; Options Guide</string>
+    <string name="help_dialog_subtitle">What each button and section does across the app</string>
+    <string name="help_badge_current">Current</string>
+    <string name="help_btn_got_it">Got it</string>
+
+    <string name="help_apps_read_title">Read /product</string>
+    <string name="help_apps_read_desc">Reloads the fixed catalog from /product/etc/assets/games_spoof.prop while keeping your temporary profiles and custom links.</string>
+    <string name="help_apps_sync_title">Sync</string>
+    <string name="help_apps_sync_desc">Rewrites your active profiles and links into Settings.Global and notifies the ContentProvider so changes are published live.</string>
+    <string name="help_apps_manual_title">Manual Link (chain + icon)</string>
+    <string name="help_apps_manual_desc">Links any package name manually, even if the app is not installed yet.</string>
+    <string name="help_apps_reset_title">Reset Default Spoofs</string>
+    <string name="help_apps_reset_desc">Removes all temporary profiles and custom edits, restores the fixed system profiles and initial [map], and syncs Settings.Global.</string>
+    <string name="help_apps_search_title">Search, Refresh &amp; Filters</string>
+    <string name="help_apps_search_desc">Filter installed apps by name, package, profile, or category (All, Linked, Games, User, System) and rescan installed packages.</string>
+    <string name="help_apps_card_title">App Card</string>
+    <string name="help_apps_card_desc">Tap any app to assign a profile, switch profiles, remove its spoof, or open system App Info.</string>
+
+    <string name="help_prof_fixed_title">Fixed System Profiles</string>
+    <string name="help_prof_fixed_desc">Loaded from /product/etc/assets/games_spoof.prop. Protected from deletion or editing, but can be duplicated as temporary profiles.</string>
+    <string name="help_prof_temp_title">Temporary Profiles (+ button)</string>
+    <string name="help_prof_temp_desc">Custom profiles you can create, edit, assign to any app, and delete freely without modifying system files.</string>
+    <string name="help_prof_expand_title">Expand Profile Card</string>
+    <string name="help_prof_expand_desc">Tap a profile card to inspect all its Build.* properties, duplicate it, or edit/delete if temporary.</string>
+
+    <string name="help_prov_exec_title">Framework Execution</string>
+    <string name="help_prov_exec_desc">Shows whether spoofs are confirmed via framework.jar telemetry in Settings.Global or self-check on this app.</string>
+    <string name="help_prov_source_title">Data Source</string>
+    <string name="help_prov_source_desc">Displays where spoofs are read from (Settings.Global → ContentProvider IPC → /product games_spoof.prop) and each channel status.</string>
+    <string name="help_prov_refresh_title">Refresh Status</string>
+    <string name="help_prov_refresh_desc">Re-checks all channels, Settings.Global sync state, ContentProvider ping, and framework telemetry in real time.</string>
 </resources>

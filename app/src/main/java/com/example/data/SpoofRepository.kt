@@ -96,7 +96,7 @@ class SpoofRepository private constructor(private val appContext: Context) {
         PersistenceChannel.CONTENT_PROVIDER,
         PersistenceChannel.APP_PRIVATE,
       )
-      if (SettingsGlobalBridge.readUserState(appContext) != null) {
+      if (SettingsGlobalBridge.readLiveProp(appContext) != null) {
         channels.add(PersistenceChannel.SETTINGS_GLOBAL)
       }
 
@@ -285,6 +285,19 @@ class SpoofRepository private constructor(private val appContext: Context) {
       } else {
         appContext.getString(R.string.msg_synced_provider_only)
       }
+    }
+  }
+
+  suspend fun resetToSystemDefaults(): Pair<SpoofConfig, Boolean> = withContext(Dispatchers.IO) {
+    val sysResult = SystemPropReader.readSystemProp(appContext)
+    synchronized(lock) {
+      if (sysResult.isSuccess) {
+        lastKnownSystemRaw = sysResult.getOrNull()
+      }
+      if (userStateFile.exists()) userStateFile.delete()
+      val merged = persistUserStateLocked(SpoofConfig())
+      val settingsOk = PersistenceChannel.SETTINGS_GLOBAL in merged.activeChannels
+      merged to settingsOk
     }
   }
 

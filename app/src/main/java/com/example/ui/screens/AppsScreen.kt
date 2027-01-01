@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Sync
@@ -100,12 +101,14 @@ fun AppsScreen(
   onUnlinkApp: (packageName: String) -> Unit,
   onReloadSystemProp: () -> Unit,
   onSyncDynamicChannels: () -> Unit,
+  onResetDefaults: () -> Unit,
   onRefreshApps: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   var selectedAppForPicker by remember { mutableStateOf<InstalledAppInfo?>(null) }
   var showManualLinkDialog by remember { mutableStateOf(false) }
+  var showResetConfirmDialog by remember { mutableStateOf(false) }
 
   val filteredApps = remember(uiState.filteredApps) { uiState.filteredApps }
   val fixedCount = remember(uiState.config.profiles) {
@@ -132,6 +135,7 @@ fun AppsScreen(
           sourceLabel = stringResource(uiState.config.sourceType.labelRes),
           onReloadSystemProp = onReloadSystemProp,
           onSyncDynamicChannels = onSyncDynamicChannels,
+          onResetDefaults = { showResetConfirmDialog = true },
           onOpenManualLink = { showManualLinkDialog = true },
         )
       }
@@ -299,6 +303,30 @@ fun AppsScreen(
       },
     )
   }
+
+  if (showResetConfirmDialog) {
+    AlertDialog(
+      onDismissRequest = { showResetConfirmDialog = false },
+      title = { Text(stringResource(R.string.reset_defaults_dialog_title)) },
+      text = { Text(stringResource(R.string.reset_defaults_dialog_body)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            showResetConfirmDialog = false
+            onResetDefaults()
+          },
+          modifier = Modifier.testTag("confirm_reset_defaults_button"),
+        ) {
+          Text(stringResource(R.string.btn_reset_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showResetConfirmDialog = false }) {
+          Text(stringResource(R.string.btn_cancel))
+        }
+      },
+    )
+  }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -313,6 +341,7 @@ private fun MonetTelemetryHeader(
   sourceLabel: String,
   onReloadSystemProp: () -> Unit,
   onSyncDynamicChannels: () -> Unit,
+  onResetDefaults: () -> Unit,
   onOpenManualLink: () -> Unit,
 ) {
   GlassCard(
@@ -488,6 +517,23 @@ private fun MonetTelemetryHeader(
             )
           }
         }
+      }
+
+      OutlinedButton(
+        onClick = onResetDefaults,
+        enabled = !isBusy,
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag("reset_defaults_button"),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Default.RestartAlt,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.btn_reset_defaults), maxLines = 1)
       }
     }
   }
