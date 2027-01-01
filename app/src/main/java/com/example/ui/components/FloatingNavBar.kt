@@ -3,7 +3,6 @@ package com.example.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,11 +65,7 @@ fun FloatingPillNavBar(
       color = MaterialTheme.colorScheme.surfaceContainer,
       contentColor = MaterialTheme.colorScheme.onSurface,
       tonalElevation = 0.dp,
-      shadowElevation = 6.dp,
-      border = BorderStroke(
-        width = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant,
-      ),
+      shadowElevation = 0.dp,
       modifier = Modifier
         .widthIn(max = 420.dp)
         .fillMaxWidth(),
@@ -78,8 +73,8 @@ fun FloatingPillNavBar(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(5.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+          .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         items.forEach { item ->
@@ -88,40 +83,30 @@ fun FloatingPillNavBar(
 
           val bgColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.primaryContainer
+              MaterialTheme.colorScheme.secondaryContainer
             } else {
-              MaterialTheme.colorScheme.surfaceContainerLowest
+              MaterialTheme.colorScheme.surfaceContainerHigh
             },
             animationSpec = tween(durationMillis = 180),
             label = "nav_item_bg_${item.route}",
           )
           val fgColor by animateColorAsState(
             targetValue = if (selected) {
-              MaterialTheme.colorScheme.onPrimaryContainer
+              MaterialTheme.colorScheme.onSecondaryContainer
             } else {
               MaterialTheme.colorScheme.onSurfaceVariant
             },
             animationSpec = tween(durationMillis = 180),
             label = "nav_item_fg_${item.route}",
           )
-          val borderColor by animateColorAsState(
-            targetValue = if (selected) {
-              MaterialTheme.colorScheme.primary
-            } else {
-              MaterialTheme.colorScheme.outlineVariant
-            },
-            animationSpec = tween(durationMillis = 180),
-            label = "nav_item_border_${item.route}",
-          )
 
           Surface(
             shape = CircleShape,
             color = bgColor,
             contentColor = fgColor,
-            border = BorderStroke(1.dp, borderColor),
             modifier = Modifier
               .weight(1f)
-              .height(50.dp)
+              .height(48.dp)
               .clip(CircleShape)
               .clickable(
                 role = Role.Tab,
@@ -132,7 +117,7 @@ fun FloatingPillNavBar(
             Row(
               modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 6.dp),
               horizontalArrangement = Arrangement.Center,
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -142,7 +127,7 @@ fun FloatingPillNavBar(
                 tint = fgColor,
                 modifier = Modifier.size(18.dp),
               )
-              Spacer(Modifier.width(4.dp))
+              Spacer(Modifier.width(6.dp))
               Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
